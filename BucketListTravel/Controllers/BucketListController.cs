@@ -78,6 +78,11 @@ namespace BucketListTravel.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest();
+            }
+
             var userId = GetCurrentUserId();
 
             if (userId == null)

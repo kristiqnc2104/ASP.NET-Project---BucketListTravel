@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Error pages (400, 404, 500 and generic fallback)
+   Uses the same palette as site.css: navy #203b5b, copper #b17442, cream #fffdf5
+   ========================================================================== */
+
+.error-page {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0;
+    color: #26354a;
+}
+
+.error-card {
+    position: relative;
+    width: 100%;
+    max-width: 46rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    overflow: hidden;
+    text-align: center;
+    background-color: #fff;
+    border: 1px solid #eee9dc;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(32, 59, 91, 0.06);
+    animation: error-fade-up 0.6s ease-out both;
+}
+
+.error-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #203b5b, #b17442);
+}
+
+.error-illustration {
+    display: block;
+    width: clamp(9rem, 30vw, 12rem);
+    height: auto;
+    margin: 0 auto 1.25rem;
+    overflow: visible;
+}
+
+.error-code {
+    margin-bottom: 0.25rem;
+    font-size: clamp(4rem, 14vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: #203b5b;
+    background: linear-gradient(135deg, #203b5b 35%, #b17442);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: error-fade-up 0.6s 0.1s ease-out both;
+}
+
+.error-eyebrow {
+    color: #9a6d38;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.error-title {
+    margin: 0.5rem 0 1rem;
+    color: #203b5b;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+    font-weight: 700;
+}
+
+.error-message {
+    max-width: 32rem;
+    margin: 0 auto 2rem;
+    color: #5c6877;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    animation: error-fade-up 0.6s 0.2s ease-out both;
+}
+
+.error-actions .btn {
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.55rem;
+    font-weight: 600;
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.error-actions .btn:hover {
+    transform: translateY(-2px);
+}
+
+.error-btn-primary {
+    color: #fff;
+    background-color: #203b5b;
+    border: 1px solid #203b5b;
+}
+
+.error-btn-primary:hover,
+.error-btn-primary:focus {
+    color: #fff;
+    background-color: #2d527b;
+    border-color: #2d527b;
+}
+
+.error-btn-outline {
+    color: #203b5b;
+    background-color: #fff;
+    border: 1px solid #d9d2c3;
+}
+
+.error-btn-outline:hover,
+.error-btn-outline:focus {
+    color: #203b5b;
+    background-color: #f4f1e9;
+    border-color: #d9d2c3;
+}
+
+.error-request-id {
+    margin-top: 2rem;
+    margin-bottom: 0;
+    color: #788392;
+    font-size: 0.85rem;
+}
+
+.error-request-id code {
+    padding: 0.15rem 0.45rem;
+    color: #203b5b;
+    background-color: #f4f1e9;
+    border-radius: 0.35rem;
+}
+
+/* ---------- Illustration animations ---------- */
+
+/* 404 - plane circling the globe */
+.error-orbit {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+    animation: error-orbit 9s linear infinite;
+}
+
+.error-dash {
+    animation: error-dash 12s linear infinite;
+}
+
+/* 400 - swinging signposts */
+.error-sway-right {
+    transform-box: view-box;
+    transform-origin: 104px 70px;
+    animation: error-sway 2.8s ease-in-out infinite;
+}
+
+.error-sway-left {
+    transform-box: view-box;
+    transform-origin: 96px 110px;
+    animation: error-sway 2.8s ease-in-out infinite reverse;
+}
+
+/* 500 - storm cloud with lightning and rain */
+.error-float {
+    animation: error-float 3s ease-in-out infinite;
+}
+
+.error-flash {
+    animation: error-flash 2.4s ease-in-out infinite;
+}
+
+.error-rain line {
+    animation: error-rain 1.2s linear infinite;
+}
+
+.error-rain line:nth-child(2) {
+    animation-delay: 0.4s;
+}
+
+.error-rain line:nth-child(3) {
+    animation-delay: 0.8s;
+}
+
+/* Generic - bobbing suitcase */
+.error-shadow {
+    transform-box: view-box;
+    transform-origin: 100px 172px;
+    animation: error-shadow 3s ease-in-out infinite;
+}
+
+@keyframes error-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes error-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes error-dash {
+    to {
+        stroke-dashoffset: -280;
+    }
+}
+
+@keyframes error-sway {
+    0%, 100% {
+        transform: rotate(-6deg);
+    }
+
+    50% {
+        transform: rotate(6deg);
+    }
+}
+
+@keyframes error-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes error-flash {
+    0%, 40%, 100% {
+        opacity: 0.25;
+    }
+
+    45%, 55% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+@keyframes error-rain {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    30% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@keyframes error-shadow {
+    0%, 100% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scaleX(0.8);
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error-page *,
+    .error-page *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+

@@ -1,0 +1,46 @@
+@model ErrorViewModel
+
+@{
+    ViewData["Title"] = "Server Error";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/error-pages.css" asp-append-version="true" />
+}
+
+<section class="error-page">
+    <div class="error-card">
+        <svg class="error-illustration" viewBox="0 0 200 200" aria-hidden="true">
+            <g class="error-float">
+                <g fill="#2d527b">
+                    <circle cx="72" cy="92" r="24" />
+                    <circle cx="104" cy="76" r="32" />
+                    <circle cx="136" cy="94" r="22" />
+                    <rect x="48" y="92" width="110" height="26" rx="13" />
+                </g>
+                <path class="error-flash" d="M108 112 L90 146 H106 L96 180 L130 136 H112 L122 112 Z" fill="#b17442" />
+            </g>
+            <g class="error-rain" stroke="#9fb3c8" stroke-width="3" stroke-linecap="round">
+                <line x1="66" y1="128" x2="62" y2="140" />
+                <line x1="146" y1="128" x2="142" y2="140" />
+                <line x1="80" y1="140" x2="76" y2="152" />
+            </g>
+        </svg>
+
+        <div class="error-code">500</div>
+        <span class="error-eyebrow">Turbulence ahead</span>
+        <h1 class="error-title">Something went wrong on our side</h1>
+        <p class="error-message">
+            We hit an unexpected problem while processing your request.
+            It's not your fault &mdash; please try again in a moment.
+        </p>
+
+        <partial name="~/Views/Shared/Errors/_ErrorActionsPartial.cshtml" />
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="error-request-id">Request ID: <code>@Model.RequestId</code></p>
+        }
+    </div>
+</section>
+

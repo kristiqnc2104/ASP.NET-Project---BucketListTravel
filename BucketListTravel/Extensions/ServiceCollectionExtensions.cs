@@ -9,7 +9,8 @@ namespace BucketListTravel.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection RegisterRepositoriesFromAssembly(this IServiceCollection serviceCollection,
+        public static IServiceCollection RegisterRepositoriesFromAssembly(
+            this IServiceCollection serviceCollection,
             Assembly repositoryAssembly)
         {
             IEnumerable<Type> repositoryImplTypes = repositoryAssembly
@@ -17,8 +18,10 @@ namespace BucketListTravel.Extensions
                 .Where(t => t.BaseType != null &&
                             t.BaseType.IsGenericType &&
                             t.IsAbstract == false &&
-                            (t.BaseType.GetGenericTypeDefinition() == typeof(BaseRepository<>) ||
-                             t.BaseType.GetGenericTypeDefinition() == typeof(BaseSoftDeletableRepository<>)))
+                            (t.BaseType.GetGenericTypeDefinition() == 
+                             typeof(BaseRepository<>) ||
+                             t.BaseType.GetGenericTypeDefinition() == 
+                             typeof(BaseSoftDeletableRepository<>)))
                 .ToArray();
 
             foreach (Type repositoryType in repositoryImplTypes)

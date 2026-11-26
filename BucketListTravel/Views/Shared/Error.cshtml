@@ -1,25 +1,49 @@
-﻿@model ErrorViewModel
+﻿@using Microsoft.AspNetCore.WebUtilities
+@model ErrorViewModel
+
 @{
-    ViewData["Title"] = "Error";
+    string reasonPhrase = ReasonPhrases.GetReasonPhrase(Model.StatusCode);
+
+    if (string.IsNullOrWhiteSpace(reasonPhrase))
+    {
+        reasonPhrase = "Something went wrong";
+    }
+
+    ViewData["Title"] = reasonPhrase;
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/error-pages.css" asp-append-version="true" />
 }
 
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<section class="error-page">
+    <div class="error-card">
+        <svg class="error-illustration" viewBox="0 0 200 200" aria-hidden="true">
+            <ellipse class="error-shadow" cx="100" cy="172" rx="40" ry="5" fill="#eee9dc" />
+            <g class="error-float">
+                <rect x="82" y="50" width="36" height="24" rx="6" fill="none" stroke="#203b5b" stroke-width="6" />
+                <rect x="55" y="70" width="90" height="80" rx="10" fill="#203b5b" />
+                <rect x="55" y="100" width="90" height="8" fill="#b17442" />
+                <rect x="74" y="70" width="6" height="80" fill="#2d527b" />
+                <rect x="120" y="70" width="6" height="80" fill="#2d527b" />
+                <circle cx="72" cy="156" r="6" fill="#26354a" />
+                <circle cx="128" cy="156" r="6" fill="#26354a" />
+            </g>
+        </svg>
+
+        <div class="error-code">@Model.StatusCode</div>
+        <span class="error-eyebrow">Unexpected stop</span>
+        <h1 class="error-title">@reasonPhrase</h1>
+        <p class="error-message">
+            Your request couldn't be completed. Please check the address or head back
+            and continue planning your next adventure.
+        </p>
+
+        <partial name="~/Views/Shared/Errors/_ErrorActionsPartial.cshtml" />
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="error-request-id">Request ID: <code>@Model.RequestId</code></p>
+        }
+    </div>
+</section>

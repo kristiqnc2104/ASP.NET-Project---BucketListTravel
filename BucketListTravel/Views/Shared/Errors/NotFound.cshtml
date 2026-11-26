@@ -1,0 +1,37 @@
+@model ErrorViewModel
+
+@{
+    ViewData["Title"] = "Page Not Found";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/error-pages.css" asp-append-version="true" />
+}
+
+<section class="error-page">
+    <div class="error-card">
+        <svg class="error-illustration" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="error-dash" cx="100" cy="100" r="82" fill="none" stroke="#d9d2c3" stroke-width="2" stroke-dasharray="6 8" />
+            <circle cx="100" cy="100" r="58" fill="#f4f1e9" stroke="#203b5b" stroke-width="3" />
+            <path d="M62 82 Q80 68 96 80 T136 76" fill="none" stroke="#b17442" stroke-width="3" stroke-linecap="round" />
+            <path d="M58 104 Q78 96 92 106 T142 102" fill="none" stroke="#b17442" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+            <path d="M68 126 Q86 116 102 128 T134 124" fill="none" stroke="#b17442" stroke-width="3" stroke-linecap="round" />
+            <g class="error-orbit">
+                <g transform="translate(100 18)">
+                    <path d="M-14 0 L14 -2 L18 0 L14 2 Z M-2 -1 L-8 -12 L-3 -12 L6 -1 Z M-2 1 L-8 12 L-3 12 L6 1 Z M-12 -1 L-15 -6 L-12 -6 L-8 -1 Z M-12 1 L-15 6 L-12 6 L-8 1 Z" fill="#203b5b" />
+                </g>
+            </g>
+        </svg>
+
+        <div class="error-code">404</div>
+        <span class="error-eyebrow">Off the map</span>
+        <h1 class="error-title">This destination doesn't exist</h1>
+        <p class="error-message">
+            The page you're looking for may have been moved, deleted, or never existed.
+            Let's get you back on course.
+        </p>
+
+        <partial name="~/Views/Shared/Errors/_ErrorActionsPartial.cshtml" />
+    </div>
+</section>
+

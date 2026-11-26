@@ -138,6 +138,11 @@ namespace BucketListTravel.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest();
+            }
+
             var userId = GetCurrentUserId();
 
             if (userId == null)
@@ -247,6 +252,11 @@ namespace BucketListTravel.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest();
+            }
+
             var userId = GetCurrentUserId();
 
             DestinationDetailsDto? destination = await _destinationService.GetDestinationDetailsAsync(id, userId);
