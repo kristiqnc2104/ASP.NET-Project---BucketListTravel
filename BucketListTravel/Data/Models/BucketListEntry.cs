@@ -25,5 +25,7 @@ namespace BucketListTravel.Data.Models
         public string UserId { get; set; } = null!;
 
         public virtual IdentityUser User { get; set; } = null!;
+
+        public virtual ICollection<ChecklistItem> ChecklistItems { get; set; } = new List<ChecklistItem>();
     }
 }

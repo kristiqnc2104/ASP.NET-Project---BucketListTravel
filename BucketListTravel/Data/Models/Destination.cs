@@ -31,6 +31,8 @@ namespace BucketListTravel.Data.Models
 
         public virtual ICollection<BucketListEntry> BucketListEntries { get; set; } = new List<BucketListEntry>();
 
+        public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
+
         public string? OwnerId { get; set; }
 
         public virtual IdentityUser? Owner { get; set; }

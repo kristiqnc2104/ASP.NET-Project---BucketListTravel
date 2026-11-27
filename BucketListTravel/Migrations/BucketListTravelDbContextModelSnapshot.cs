@@ -105,6 +105,32 @@ namespace BucketListTravel.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BucketListTravel.Data.Models.ChecklistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BucketListEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BucketListEntryId");
+
+                    b.ToTable("ChecklistItems");
+                });
+
             modelBuilder.Entity("BucketListTravel.Data.Models.Destination", b =>
                 {
                     b.Property<int>("Id")
@@ -248,6 +274,49 @@ namespace BucketListTravel.Migrations
                             ImageUrl = "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200",
                             IsDeleted = false,
                             Name = "Istanbul"
+                        });
+                });
+
+            modelBuilder.Entity("BucketListTravel.Data.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DestinationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationId");
+
+                    b.HasIndex("AuthorId", "DestinationId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Reviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] >= 1 AND [Rating] <= 5");
                         });
                 });
 
@@ -472,6 +541,17 @@ namespace BucketListTravel.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BucketListTravel.Data.Models.ChecklistItem", b =>
+                {
+                    b.HasOne("BucketListTravel.Data.Models.BucketListEntry", "BucketListEntry")
+                        .WithMany("ChecklistItems")
+                        .HasForeignKey("BucketListEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BucketListEntry");
+                });
+
             modelBuilder.Entity("BucketListTravel.Data.Models.Destination", b =>
                 {
                     b.HasOne("BucketListTravel.Data.Models.Category", "Category")
@@ -488,6 +568,25 @@ namespace BucketListTravel.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("BucketListTravel.Data.Models.Review", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("BucketListTravel.Data.Models.Destination", "Destination")
+                        .WithMany("Reviews")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Destination");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -541,6 +640,11 @@ namespace BucketListTravel.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("BucketListTravel.Data.Models.BucketListEntry", b =>
+                {
+                    b.Navigation("ChecklistItems");
+                });
+
             modelBuilder.Entity("BucketListTravel.Data.Models.Category", b =>
                 {
                     b.Navigation("Destinations");
@@ -549,6 +653,8 @@ namespace BucketListTravel.Migrations
             modelBuilder.Entity("BucketListTravel.Data.Models.Destination", b =>
                 {
                     b.Navigation("BucketListEntries");
+
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

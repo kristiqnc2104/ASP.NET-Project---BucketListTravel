@@ -15,6 +15,8 @@ namespace BucketListTravel.Data
         public DbSet<Category> Categories { get; set; }
         public DbSet<Destination> Destinations { get; set; }
         public DbSet<BucketListEntry> BucketListEntries { get; set; }
+        public DbSet<Review> Reviews { get; set; }
+        public DbSet<ChecklistItem> ChecklistItems { get; set; }
 
         
 
@@ -57,6 +59,39 @@ namespace BucketListTravel.Data
 
             modelBuilder.Entity<BucketListEntry>()
                 .HasQueryFilter(e => !e.Destination.IsDeleted);
+
+            modelBuilder.Entity<Review>()
+                .ToTable(t => t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] >= 1 AND [Rating] <= 5"));
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Destination)
+                .WithMany(d => d.Reviews)
+                .HasForeignKey(r => r.DestinationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Author)
+                .WithMany()
+                .HasForeignKey(r => r.AuthorId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Review>()
+                .HasIndex(r => new { r.AuthorId, r.DestinationId })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
+
+            modelBuilder.Entity<Review>()
+                .HasQueryFilter(r => !r.IsDeleted && !r.Destination.IsDeleted);
+
+            modelBuilder.Entity<ChecklistItem>()
+                .HasOne(c => c.BucketListEntry)
+                .WithMany(e => e.ChecklistItems)
+                .HasForeignKey(c => c.BucketListEntryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ChecklistItem>()
+                .HasQueryFilter(c => !c.BucketListEntry.Destination.IsDeleted);
         }
     }
 }

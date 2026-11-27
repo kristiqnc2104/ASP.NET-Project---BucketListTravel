@@ -12,5 +12,14 @@
         public const string ViewModelPlannedDateInPastErrorMessage = "The planned date cannot be in the past.";
         public const string ViewModelDestinationImageUrlMaxLengthErrorMessage = "The image URL cannot exceed {1} characters.";
         public const string ViewModelDestinationImageUrlInvalidErrorMessage = "The image URL is not valid.";
+
+        //Error messages for validation of Review viewModels
+        public const string ViewModelReviewRatingRangeErrorMessage = "Rating must be between {1} and {2}.";
+        public const string ViewModelReviewCommentRequiredErrorMessage = "Review comment is required.";
+        public const string ViewModelReviewCommentLengthErrorMessage = "Comment must be between {2} and {1} characters.";
+
+        //Error messages for validation of ChecklistItem viewModels
+        public const string ViewModelChecklistItemTitleRequiredErrorMessage = "Task title is required.";
+        public const string ViewModelChecklistItemTitleLengthErrorMessage = "Task title must be between {2} and {1} characters.";
     }
 }
