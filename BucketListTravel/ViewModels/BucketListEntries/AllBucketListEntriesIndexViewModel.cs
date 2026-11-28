@@ -21,5 +21,9 @@
         public string? Notes { get; set; }
 
         public string DateAdded { get; set; } = null!;
+
+        public int CompletedChecklistItemsCount { get; set; }
+
+        public int TotalChecklistItemsCount { get; set; }
     }
 }

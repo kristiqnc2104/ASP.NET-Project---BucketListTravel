@@ -1,4 +1,6 @@
-﻿namespace BucketListTravel.ViewModels.Destinations
+﻿using BucketListTravel.ViewModels.Reviews;
+
+namespace BucketListTravel.ViewModels.Destinations
 {
     public class DestinationDetailsViewModel
     {
@@ -14,5 +16,12 @@
 
         public bool IsInBucketList { get; set; }
 
+        public double AverageRating { get; set; }
+
+        public int ReviewsCount { get; set; }
+
+        public bool HasUserReviewed { get; set; }
+
+        public IEnumerable<ReviewItemViewModel> Reviews { get; set; } = new List<ReviewItemViewModel>();
     }
 }

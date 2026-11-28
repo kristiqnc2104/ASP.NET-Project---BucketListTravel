@@ -24,6 +24,10 @@ namespace BucketListTravel.Services.DTOs
 
         public string? Notes { get; set; }
 
-        public DateTime DateAdded { get; set; }     
+        public DateTime DateAdded { get; set; }
+
+        public int CompletedChecklistItemsCount { get; set; }
+
+        public int TotalChecklistItemsCount { get; set; }
     }
 }

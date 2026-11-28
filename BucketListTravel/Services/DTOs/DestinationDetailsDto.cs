@@ -14,5 +14,12 @@
 
         public bool IsInBucketList { get; set; }
 
+        public double AverageRating { get; set; }
+
+        public int ReviewsCount { get; set; }
+
+        public bool HasUserReviewed { get; set; }
+
+        public IEnumerable<ReviewItemDto> Reviews { get; set; } = new List<ReviewItemDto>();
     }
 }
