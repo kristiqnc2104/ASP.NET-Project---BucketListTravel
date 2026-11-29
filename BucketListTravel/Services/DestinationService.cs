@@ -67,6 +67,24 @@ namespace BucketListTravel.Services
                 .AnyAsync(c => c.Id == categoryId);
         }
 
+        public async Task<bool> DestinationExistsAsync(string name, string country, int? excludeId = null)
+        {
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(country))
+            {
+                return false;
+            }
+
+            string normalizedName = name.Trim().ToLower();
+            string normalizedCountry = country.Trim().ToLower();
+
+            return await _destinationRepository
+                .AllAsNoTracking()
+                .AnyAsync(d =>
+                    d.Name.ToLower() == normalizedName &&
+                    d.Country.ToLower() == normalizedCountry &&
+                    (!excludeId.HasValue || d.Id != excludeId.Value));
+        }
+
         public async Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, int pageNumber, int pageSize)
         {
             if (pageNumber < 1)
@@ -160,7 +178,25 @@ namespace BucketListTravel.Services
                         .AllAsNoTracking()
                         .Any(ble => 
                             ble.DestinationId == d.Id && 
-                            ble.UserId == userId)
+                            ble.UserId == userId),
+                    AverageRating = d.Reviews
+                        .Select(r => (double?)r.Rating)
+                        .Average() ?? 0.0,
+                    ReviewsCount = d.Reviews.Count(),
+                    HasUserReviewed = userId != null && d.Reviews.Any(r => r.AuthorId == userId),
+                    Reviews = d.Reviews
+                        .OrderByDescending(r => r.CreatedOn)
+                        .ThenByDescending(r => r.Id)
+                        .Select(r => new ReviewItemDto
+                        {
+                            Id = r.Id,
+                            AuthorId = r.AuthorId,
+                            AuthorName = r.Author.UserName ?? "Traveler",
+                            Rating = r.Rating,
+                            Comment = r.Comment,
+                            CreatedOn = r.CreatedOn
+                        })
+                        .ToArray()
                 })
                 .FirstOrDefaultAsync();
 

@@ -91,7 +91,9 @@ namespace BucketListTravel.Services
                     Status = e.Status,
                     PlannedDate = e.PlannedDate,
                     Notes = e.Notes,
-                    DateAdded = e.DateAdded
+                    DateAdded = e.DateAdded,
+                    CompletedChecklistItemsCount = e.ChecklistItems.Count(c => c.IsCompleted),
+                    TotalChecklistItemsCount = e.ChecklistItems.Count()
                 })
                 .ToListAsync();
 

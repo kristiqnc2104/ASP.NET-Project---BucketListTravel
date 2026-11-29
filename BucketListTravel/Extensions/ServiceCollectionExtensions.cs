@@ -51,6 +51,8 @@ namespace BucketListTravel.Extensions
         {
             serviceCollection.AddScoped<IDestinationService, DestinationService>();
             serviceCollection.AddScoped<IBucketListService, BucketListService>();
+            serviceCollection.AddScoped<IChecklistService, ChecklistService>();
+            serviceCollection.AddScoped<IReviewService, ReviewService>();
             return serviceCollection;
         }
     }
