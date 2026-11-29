@@ -26,7 +26,17 @@
     <div class="col-lg-5">
         <div class="card details-card">
             <div class="card-body p-4">
-                <span class="badge bg-secondary mb-2">@Model.CategoryName</span>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-secondary">@Model.CategoryName</span>
+                    @if (Model.ReviewsCount > 0)
+                    {
+                        <span class="badge bg-warning text-dark">★ @Model.AverageRating.ToString("0.0") (@Model.ReviewsCount @(Model.ReviewsCount == 1 ? "review" : "reviews"))</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-muted border">No reviews yet</span>
+                    }
+                </div>
                 <h1 class="mb-1">@Model.Name</h1>
                 <p class="text-muted">@Model.Country</p>
 
@@ -57,3 +67,42 @@
         </div>
     </div>
 </div>
+
+<section class="mt-5">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h2 class="h4 mb-0">Traveler Reviews</h2>
+            @if (Model.ReviewsCount > 0)
+            {
+                <p class="small text-muted mb-0">Average rating: <strong>@Model.AverageRating.ToString("0.0") / 5</strong> from @Model.ReviewsCount @(Model.ReviewsCount == 1 ? "review" : "reviews")</p>
+            }
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true && !Model.HasUserReviewed)
+        {
+            <a asp-controller="Review" asp-action="Create" asp-route-destinationId="@Model.Id" class="btn btn-primary">Write a Review</a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-sm">Sign in to write a review</a>
+        }
+    </div>
+
+    @if (!Model.Reviews.Any())
+    {
+        <div class="card details-card">
+            <div class="card-body text-center py-4">
+                <p class="text-muted mb-0">No reviews have been shared for @Model.Name yet. Be the first to review it!</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var review in Model.Reviews)
+            {
+                <partial name="_ReviewCardPartial" model="review" />
+            }
+        </div>
+    }
+</section>

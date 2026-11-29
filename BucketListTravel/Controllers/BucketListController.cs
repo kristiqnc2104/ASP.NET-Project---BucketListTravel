@@ -62,7 +62,9 @@ namespace BucketListTravel.Controllers
                     Status = entry.Status.ToString(),
                     PlannedDate = entry.PlannedDate?.ToString("yyyy-MM-dd"),
                     Notes = entry.Notes,
-                    DateAdded = entry.DateAdded.ToString("yyyy-MM-dd")
+                    DateAdded = entry.DateAdded.ToString("yyyy-MM-dd"),
+                    CompletedChecklistItemsCount = entry.CompletedChecklistItemsCount,
+                    TotalChecklistItemsCount = entry.TotalChecklistItemsCount
                 });
 
             var viewModel = new PaginatedViewModel<AllBucketListEntriesIndexViewModel>

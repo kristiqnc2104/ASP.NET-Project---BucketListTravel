@@ -2,6 +2,7 @@
 using BucketListTravel.Services.Interfaces;
 using BucketListTravel.ViewModels.Common;
 using BucketListTravel.ViewModels.Destinations;
+using BucketListTravel.ViewModels.Reviews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -108,6 +109,13 @@ namespace BucketListTravel.Controllers
                 ModelState.AddModelError(nameof(viewModel.CategoryId), ViewModelDestinationCategoryNotFoundErrorMessage);
             }
 
+            if (!string.IsNullOrWhiteSpace(viewModel.Name) &&
+                !string.IsNullOrWhiteSpace(viewModel.Country) &&
+                await _destinationService.DestinationExistsAsync(viewModel.Name, viewModel.Country))
+            {
+                ModelState.AddModelError(nameof(viewModel.Name), ViewModelDestinationAlreadyExistsErrorMessage);
+            }
+
             if (!ModelState.IsValid)
             {
                 var categories = await _destinationService.GetAllCategoriesAsync();
@@ -193,6 +201,13 @@ namespace BucketListTravel.Controllers
                 ModelState.AddModelError(nameof(viewModel.CategoryId), ViewModelDestinationCategoryNotFoundErrorMessage);
             }
 
+            if (!string.IsNullOrWhiteSpace(viewModel.Name) &&
+                !string.IsNullOrWhiteSpace(viewModel.Country) &&
+                await _destinationService.DestinationExistsAsync(viewModel.Name, viewModel.Country, viewModel.Id))
+            {
+                ModelState.AddModelError(nameof(viewModel.Name), ViewModelDestinationAlreadyExistsErrorMessage);
+            }
+
             if (!ModelState.IsValid)
             {
                 var categories = await _destinationService.GetAllCategoriesAsync();
@@ -275,7 +290,19 @@ namespace BucketListTravel.Controllers
                 Description = destination.Description,
                 ImageUrl = destination.ImageUrl ?? DefaultImageUrl,
                 CategoryName = destination.CategoryName,
-                IsInBucketList = destination.IsInBucketList
+                IsInBucketList = destination.IsInBucketList,
+                AverageRating = Math.Round(destination.AverageRating, 1),
+                ReviewsCount = destination.ReviewsCount,
+                HasUserReviewed = destination.HasUserReviewed,
+                Reviews = destination.Reviews.Select(r => new ReviewItemViewModel
+                {
+                    Id = r.Id,
+                    AuthorName = r.AuthorName,
+                    Rating = r.Rating,
+                    Comment = r.Comment,
+                    CreatedOn = r.CreatedOn.ToString("yyyy-MM-dd"),
+                    IsOwner = userId != null && r.AuthorId == userId
+                })
             };
 
             return View(destinationDetailsViewModel);

@@ -1,0 +1,32 @@
+@model BucketListTravel.ViewModels.Reviews.ReviewItemViewModel
+
+@{
+    int clampedRating = Math.Clamp(Model.Rating, 1, 5);
+    string stars = new string('★', clampedRating) + new string('☆', 5 - clampedRating);
+}
+
+<article class="card details-card">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <span class="fw-semibold">@Model.AuthorName</span>
+                <span class="text-warning ms-2" aria-label="@clampedRating out of 5 stars">@stars</span>
+                <span class="small text-muted ms-1">(@clampedRating/5)</span>
+            </div>
+            <span class="small text-muted">@Model.CreatedOn</span>
+        </div>
+
+        <p class="details-description mb-0">@Model.Comment</p>
+
+        @if (Model.IsOwner)
+        {
+            <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                <a asp-controller="Review" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form asp-controller="Review" asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete your review?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </div>
+        }
+    </div>
+</article>
+
