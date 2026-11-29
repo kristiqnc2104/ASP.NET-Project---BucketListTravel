@@ -1,0 +1,16 @@
+@model BucketListTravel.ViewModels.ChecklistItems.CreateChecklistItemViewModel
+
+<form asp-controller="Checklist" asp-action="Add" method="post" class="row g-2 align-items-start">
+    <input type="hidden" asp-for="BucketListEntryId" />
+
+    <div class="col-sm-9">
+        <label asp-for="Title" class="visually-hidden">New checklist task</label>
+        <input asp-for="Title" class="form-control" placeholder="e.g. Book flights, check passport validity, reserve hotel..." />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+
+    <div class="col-sm-3 d-grid">
+        <button type="submit" class="btn btn-primary">Add Task</button>
+    </div>
+</form>
+

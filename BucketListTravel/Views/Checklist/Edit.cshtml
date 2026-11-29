@@ -1,0 +1,63 @@
+@model BucketListTravel.ViewModels.ChecklistItems.EditChecklistItemViewModel
+
+@{
+    ViewData["Title"] = "Edit Checklist Task";
+}
+
+<section class="edit-page">
+    <div class="edit-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Edit Checklist Task</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.DestinationName))
+            {
+                <p class="text-muted mb-0">Update your preparation task for @Model.DestinationName.</p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Update your preparation task.</p>
+            }
+        </div>
+        <a asp-controller="Checklist" asp-action="Index" asp-route-bucketListEntryId="@Model.BucketListEntryId" class="btn btn-outline-secondary">Back to Checklist</a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card edit-card">
+                <div class="card-header">
+                    <h2 class="h5 mb-1">@(Model.DestinationName ?? "Checklist Task")</h2>
+                    <p class="small text-muted mb-0">Modify the task title or completion status.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Checklist" asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="BucketListEntryId" />
+                        <input type="hidden" asp-for="DestinationName" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="IsCompleted" class="form-check-input" />
+                            <label asp-for="IsCompleted" class="form-check-label"></label>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a asp-controller="Checklist" asp-action="Index" asp-route-bucketListEntryId="@Model.BucketListEntryId" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
