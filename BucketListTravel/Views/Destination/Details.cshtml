@@ -51,7 +51,16 @@
                 }
 
                 <hr />
-                @if (Model.IsInBucketList)
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-area="Identity"
+                       asp-page="/Account/Login"
+                       asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+                       class="btn btn-success">
+                        Add to my bucket list
+                    </a>
+                }
+                else if (Model.IsInBucketList)
                 {
                     <form asp-controller="BucketList" asp-action="Remove" asp-route-destinationId="@Model.Id" method="post">
                         <button type="submit" class="btn btn-outline-danger">Remove from list</button>
@@ -84,7 +93,12 @@
         }
         else if (User.Identity?.IsAuthenticated != true)
         {
-            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-sm">Sign in to write a review</a>
+            <a asp-area="Identity"
+               asp-page="/Account/Login"
+               asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+               class="btn btn-outline-primary btn-sm">
+                Sign in to write a review
+            </a>
         }
     </div>
 

@@ -16,7 +16,16 @@
                 Details
             </a>
 
-            @if (Model.IsInBucketList)
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
+                   class="btn btn-sm btn-outline-success">
+                    Add to list
+                </a>
+            }
+            else if (Model.IsInBucketList)
             {
                 <form asp-controller="BucketList" asp-action="Remove" asp-route-destinationId="@Model.Id" method="post">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Remove from list</button>
