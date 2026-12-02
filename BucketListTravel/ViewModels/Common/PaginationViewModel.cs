@@ -9,6 +9,8 @@ namespace BucketListTravel.ViewModels.Common
         public bool HasPreviousPage => CurrentPage > 1;
 
         public bool HasNextPage => CurrentPage < TotalPages;
+
+        public IDictionary<string, string> RouteValues { get; set; } = new Dictionary<string, string>();
     }
 }
 

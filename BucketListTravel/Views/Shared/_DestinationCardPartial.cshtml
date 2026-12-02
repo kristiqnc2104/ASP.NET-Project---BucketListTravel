@@ -9,7 +9,13 @@
             <span class="badge bg-secondary">@Model.CategoryName</span>
         </div>
 
-        <p class="card-text text-muted mb-3">@Model.Country</p>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="card-text text-muted mb-0">@Model.Country</p>
+            @if (Model.ReviewsCount > 0)
+            {
+                <span class="small fw-semibold text-warning-emphasis">★ @Model.AverageRating.ToString("0.0") <span class="text-muted fw-normal">(@Model.ReviewsCount)</span></span>
+            }
+        </div>
 
         <div class="mt-auto d-flex justify-content-between align-items-center">
             <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">

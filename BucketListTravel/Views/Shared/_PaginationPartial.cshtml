@@ -27,7 +27,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="1" aria-label="First page"><span aria-hidden="true">&laquo;</span></a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="1" aria-label="First page"><span aria-hidden="true">&laquo;</span></a>
                     }
                 </li>
 
@@ -38,7 +38,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="@(currentPage - 1)" aria-label="Previous page"><span aria-hidden="true">&lsaquo;</span></a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="@(currentPage - 1)" aria-label="Previous page"><span aria-hidden="true">&lsaquo;</span></a>
                     }
                 </li>
 
@@ -49,7 +49,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="1">1</a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="1">1</a>
                     }
                 </li>
 
@@ -67,7 +67,7 @@
                         }
                         else
                         {
-                            <a class="page-link" asp-route-page="@pageNumber">@pageNumber</a>
+                            <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="@pageNumber">@pageNumber</a>
                         }
                     </li>
                 }
@@ -84,7 +84,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="@Model.TotalPages">@Model.TotalPages</a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="@Model.TotalPages">@Model.TotalPages</a>
                     }
                 </li>
 
@@ -95,7 +95,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="@(currentPage + 1)" aria-label="Next page"><span aria-hidden="true">&rsaquo;</span></a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="@(currentPage + 1)" aria-label="Next page"><span aria-hidden="true">&rsaquo;</span></a>
                     }
                 </li>
 
@@ -106,7 +106,7 @@
                     }
                     else
                     {
-                        <a class="page-link" asp-route-page="@Model.TotalPages" aria-label="Last page"><span aria-hidden="true">&raquo;</span></a>
+                        <a class="page-link" asp-all-route-data="Model.RouteValues" asp-route-page="@Model.TotalPages" aria-label="Last page"><span aria-hidden="true">&raquo;</span></a>
                     }
                 </li>
             </ul>

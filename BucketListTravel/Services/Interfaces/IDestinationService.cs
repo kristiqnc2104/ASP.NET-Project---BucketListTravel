@@ -10,11 +10,13 @@ namespace BucketListTravel.Services.Interfaces
 
         Task<IEnumerable<Category>> GetAllCategoriesAsync();
 
+        Task<IEnumerable<string>> GetAllCountriesAsync();
+
         Task<bool> CategoryExistsAsync(int categoryId);
 
         Task<bool> DestinationExistsAsync(string name, string country, int? excludeId = null);
 
-        Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, int pageNumber, int pageSize);
+        Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, DestinationFilterDto filter);
 
         Task<IEnumerable<GetAllDestinationsDto>> GetMyDestinationsAsync(string userId);
 

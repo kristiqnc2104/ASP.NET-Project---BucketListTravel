@@ -1,4 +1,5 @@
 ﻿
+using BucketListTravel.Common.Enums;
 using BucketListTravel.Data;
 using BucketListTravel.Data.Models;
 using BucketListTravel.Repository.Contracts;
@@ -60,6 +61,16 @@ namespace BucketListTravel.Services
             return categories;
         }
 
+        public async Task<IEnumerable<string>> GetAllCountriesAsync()
+        {
+            return await _destinationRepository
+                .AllAsNoTracking()
+                .Select(d => d.Country)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToArrayAsync();
+        }
+
         public async Task<bool> CategoryExistsAsync(int categoryId)
         {
             return await _categoryRepository
@@ -85,21 +96,63 @@ namespace BucketListTravel.Services
                     (!excludeId.HasValue || d.Id != excludeId.Value));
         }
 
-        public async Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, int pageNumber, int pageSize)
+        public async Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, DestinationFilterDto filter)
         {
-            if (pageNumber < 1)
-            {
-                pageNumber = 1;
-            }
+            int pageNumber = filter.PageNumber < 1 ? 1 : filter.PageNumber;
+            int pageSize = filter.PageSize < 1 ? 1 : filter.PageSize;
 
             IQueryable<Destination> destinationsQuery = _destinationRepository.AllAsNoTracking();
 
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                string normalizedSearch = filter.SearchTerm.Trim().ToLower();
+
+                destinationsQuery = destinationsQuery.Where(d =>
+                    d.Name.ToLower().Contains(normalizedSearch) ||
+                    d.Country.ToLower().Contains(normalizedSearch) ||
+                    (d.Description != null && d.Description.ToLower().Contains(normalizedSearch)));
+            }
+
+            if (filter.CategoryId.HasValue && filter.CategoryId.Value > 0)
+            {
+                destinationsQuery = destinationsQuery.Where(d => d.CategoryId == filter.CategoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Country))
+            {
+                string normalizedCountry = filter.Country.Trim().ToLower();
+                destinationsQuery = destinationsQuery.Where(d => d.Country.ToLower() == normalizedCountry);
+            }
+
             int totalCount = await destinationsQuery.CountAsync();
 
+            destinationsQuery = filter.SortBy switch
+            {
+                DestinationSorting.NameDescending => destinationsQuery
+                    .OrderByDescending(d => d.Name)
+                    .ThenBy(d => d.Country)
+                    .ThenBy(d => d.Id),
+                DestinationSorting.CountryAscending => destinationsQuery
+                    .OrderBy(d => d.Country)
+                    .ThenBy(d => d.Name)
+                    .ThenBy(d => d.Id),
+                DestinationSorting.RatingDescending => destinationsQuery
+                    .OrderByDescending(d => d.Reviews.Select(r => (double?)r.Rating).Average() ?? 0.0)
+                    .ThenByDescending(d => d.Reviews.Count())
+                    .ThenBy(d => d.Name)
+                    .ThenBy(d => d.Id),
+                DestinationSorting.MostReviewed => destinationsQuery
+                    .OrderByDescending(d => d.Reviews.Count())
+                    .ThenByDescending(d => d.Reviews.Select(r => (double?)r.Rating).Average() ?? 0.0)
+                    .ThenBy(d => d.Name)
+                    .ThenBy(d => d.Id),
+                _ => destinationsQuery
+                    .OrderBy(d => d.Name)
+                    .ThenBy(d => d.Country)
+                    .ThenBy(d => d.Id)
+            };
+
             IEnumerable<GetAllDestinationsDto> allDestinationsDtos = await destinationsQuery
-                .OrderBy(d => d.Name)
-                .ThenBy(d => d.Country)
-                .ThenBy(d => d.Id)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(d => new GetAllDestinationsDto
@@ -109,7 +162,9 @@ namespace BucketListTravel.Services
                     Country = d.Country,
                     ImageUrl = d.ImageUrl,
                     CategoryName = d.Category.Name,
-                    IsInBucketList = _bucketListRepository.AllAsNoTracking().Any(ble => ble.DestinationId == d.Id && ble.UserId == userId)
+                    IsInBucketList = _bucketListRepository.AllAsNoTracking().Any(ble => ble.DestinationId == d.Id && ble.UserId == userId),
+                    AverageRating = d.Reviews.Select(r => (double?)r.Rating).Average() ?? 0.0,
+                    ReviewsCount = d.Reviews.Count()
                 })
                 .ToArrayAsync();
 

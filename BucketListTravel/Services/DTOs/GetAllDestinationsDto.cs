@@ -11,5 +11,9 @@
         public string CategoryName { get; set; } = null!;
 
         public bool IsInBucketList { get; set; }
+
+        public double AverageRating { get; set; }
+
+        public int ReviewsCount { get; set; }
     }
 }

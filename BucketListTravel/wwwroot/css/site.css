@@ -342,3 +342,25 @@ body {
     background-color: #f8f9fa;
 }
 
+.destination-filter-card {
+    background-color: #fff;
+    border: 1px solid #eee9dc;
+    border-radius: 0.85rem;
+    box-shadow: 0 0.35rem 1rem rgba(32, 59, 91, 0.05);
+}
+
+.destination-search-btn {
+    color: #fff;
+    background-color: #203b5b;
+    border-color: #203b5b;
+    font-weight: 600;
+}
+
+.destination-search-btn:hover,
+.destination-search-btn:focus {
+    color: #fff;
+    background-color: #2d527b;
+    border-color: #2d527b;
+}
+
+

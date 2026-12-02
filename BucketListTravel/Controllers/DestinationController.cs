@@ -1,4 +1,5 @@
-﻿using BucketListTravel.Services.DTOs;
+﻿using BucketListTravel.Common.Enums;
+using BucketListTravel.Services.DTOs;
 using BucketListTravel.Services.Interfaces;
 using BucketListTravel.ViewModels.Common;
 using BucketListTravel.ViewModels.Destinations;
@@ -29,30 +30,99 @@ namespace BucketListTravel.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> Index(int page = 1)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            int? categoryId,
+            string? country,
+            DestinationSorting sortBy = DestinationSorting.NameAscending,
+            int page = 1)
         {
             if (page < 1)
             {
                 page = 1;
             }
 
+            if (categoryId <= 0)
+            {
+                categoryId = null;
+            }
+
+            string? trimmedSearch = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm.Trim();
+            string? trimmedCountry = string.IsNullOrWhiteSpace(country) ? null : country.Trim();
+
             var userId = GetCurrentUserId();
 
+            var filter = new DestinationFilterDto
+            {
+                SearchTerm = trimmedSearch,
+                CategoryId = categoryId,
+                Country = trimmedCountry,
+                SortBy = Enum.IsDefined(typeof(DestinationSorting), sortBy) ? sortBy : DestinationSorting.NameAscending,
+                PageNumber = page,
+                PageSize = DestinationsPerPage
+            };
+
             PagedResultDto<GetAllDestinationsDto> pagedDestinations =
-                await _destinationService.GetAllDestinationsAsync(userId, page, DestinationsPerPage);
+                await _destinationService.GetAllDestinationsAsync(userId, filter);
 
             int totalPages = (int)Math.Ceiling(pagedDestinations.TotalCount / (double)DestinationsPerPage);
 
             if (totalPages > 0 && page > totalPages)
             {
-                return RedirectToAction(nameof(Index), new { page = totalPages });
+                return RedirectToAction(nameof(Index), new
+                {
+                    searchTerm = trimmedSearch,
+                    categoryId,
+                    country = trimmedCountry,
+                    sortBy = filter.SortBy != DestinationSorting.NameAscending ? (DestinationSorting?)filter.SortBy : null,
+                    page = totalPages
+                });
             }
 
-            var viewModel = new PaginatedViewModel<AllDestinationsIndexViewModel>
+            var categories = await _destinationService.GetAllCategoriesAsync();
+            var countries = await _destinationService.GetAllCountriesAsync();
+
+            var routeValues = new Dictionary<string, string>();
+            if (!string.IsNullOrWhiteSpace(trimmedSearch))
+            {
+                routeValues["searchTerm"] = trimmedSearch;
+            }
+            if (categoryId.HasValue)
+            {
+                routeValues["categoryId"] = categoryId.Value.ToString();
+            }
+            if (!string.IsNullOrWhiteSpace(trimmedCountry))
+            {
+                routeValues["country"] = trimmedCountry;
+            }
+            if (filter.SortBy != DestinationSorting.NameAscending)
+            {
+                routeValues["sortBy"] = filter.SortBy.ToString();
+            }
+
+            var viewModel = new DestinationsCatalogViewModel
             {
                 Items = MapToViewModels(pagedDestinations.Items),
                 CurrentPage = page,
-                TotalPages = totalPages
+                TotalPages = totalPages,
+                TotalMatchingDestinations = pagedDestinations.TotalCount,
+                SearchTerm = trimmedSearch,
+                CategoryId = categoryId,
+                Country = trimmedCountry,
+                SortBy = filter.SortBy,
+                RouteValues = routeValues,
+                Categories = categories.Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name,
+                    Selected = categoryId == c.Id
+                }),
+                Countries = countries.Select(c => new SelectListItem
+                {
+                    Value = c,
+                    Text = c,
+                    Selected = string.Equals(trimmedCountry, c, StringComparison.OrdinalIgnoreCase)
+                })
             };
 
             return View(viewModel);
@@ -318,7 +388,9 @@ namespace BucketListTravel.Controllers
                 Country = d.Country,
                 ImageUrl = d.ImageUrl ?? DefaultImageUrl,
                 CategoryName = d.CategoryName,
-                IsInBucketList = d.IsInBucketList
+                IsInBucketList = d.IsInBucketList,
+                AverageRating = Math.Round(d.AverageRating, 1),
+                ReviewsCount = d.ReviewsCount
             });
         }
     }
