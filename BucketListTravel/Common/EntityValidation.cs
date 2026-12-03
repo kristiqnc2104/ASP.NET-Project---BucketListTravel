@@ -3,6 +3,7 @@
     public static class EntityValidation
     {
         //Category
+        public const int CategoryNameMinLength = 2;
         public const int CategoryNameMaxLength = 50;
 
         //BucketListEntry

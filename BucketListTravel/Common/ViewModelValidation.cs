@@ -26,5 +26,11 @@
         public const string ViewModelChecklistItemTitleLengthErrorMessage = "Task title must be between {2} and {1} characters.";
         public const string ViewModelChecklistItemTitleWhitespaceErrorMessage = "Task title must contain at least 2 non-whitespace characters.";
         public const string ViewModelChecklistItemDuplicateErrorMessage = "This task is already in your checklist.";
+
+        //Error messages for validation of Category viewModels
+        public const string ViewModelCategoryNameRequiredErrorMessage = "Category name is required.";
+        public const string ViewModelCategoryNameLengthErrorMessage = "Category name must be between {2} and {1} characters.";
+        public const string ViewModelCategoryAlreadyExistsErrorMessage = "A category with this name already exists.";
+        public const string ViewModelCategoryHasDestinationsErrorMessage = "Cannot delete a category that still has destinations assigned to it.";
     }
 }
