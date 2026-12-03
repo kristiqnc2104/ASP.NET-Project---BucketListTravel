@@ -1,4 +1,5 @@
 using BucketListTravel.Data;
+using BucketListTravel.Data.Configurations;
 using BucketListTravel.Extensions;
 using BucketListTravel.Services;
 using BucketListTravel.Services.Interfaces;
@@ -9,7 +10,7 @@ namespace BucketListTravel
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ namespace BucketListTravel
                 options.Password.RequireNonAlphanumeric = false;
                 options.Password.RequiredLength = 6;
             })
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<BucketListTravelDbContext>();
             
             builder.Services.RegisterRepositoriesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
@@ -42,7 +44,8 @@ namespace BucketListTravel
             using (var scope = app.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<BucketListTravelDbContext>();
-                db.Database.Migrate();
+                await db.Database.MigrateAsync();
+                await IdentitySeeder.SeedRolesAndAdminAsync(scope.ServiceProvider, app.Configuration);
             }
 
             // Configure the HTTP request pipeline.
@@ -62,6 +65,10 @@ namespace BucketListTravel
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
             app.MapControllerRoute(
                 name: "default",
