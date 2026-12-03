@@ -158,7 +158,7 @@ namespace BucketListTravel.Services
             return review.DestinationId;
         }
 
-        public async Task<int?> DeleteAsync(int id, string userId)
+        public async Task<int?> DeleteAsync(int id, string userId, bool isAdmin = false)
         {
             if (id <= 0 || string.IsNullOrWhiteSpace(userId))
             {
@@ -167,7 +167,7 @@ namespace BucketListTravel.Services
 
             Review? review = await _reviewRepository
                 .All()
-                .FirstOrDefaultAsync(r => r.Id == id && r.AuthorId == userId);
+                .FirstOrDefaultAsync(r => r.Id == id && (isAdmin || r.AuthorId == userId));
 
             if (review == null)
             {

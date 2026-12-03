@@ -14,6 +14,6 @@ namespace BucketListTravel.Services.Interfaces
 
         Task<int?> UpdateAsync(UpdateReviewDto dto, string userId);
 
-        Task<int?> DeleteAsync(int id, string userId);
+        Task<int?> DeleteAsync(int id, string userId, bool isAdmin = false);
     }
 }
