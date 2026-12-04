@@ -1,0 +1,55 @@
+@{
+    string? currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="admin-nav-bar mb-4">
+    <ul class="nav nav-pills flex-wrap gap-2">
+        <li class="nav-item">
+            <a class="nav-link @(currentController == "Dashboard" ? "active" : "")"
+               asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentController == "DestinationManagement" ? "active" : "")"
+               asp-area="Admin" asp-controller="DestinationManagement" asp-action="Index">
+                Destinations
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentController == "CategoryManagement" ? "active" : "")"
+               asp-area="Admin" asp-controller="CategoryManagement" asp-action="Index">
+                Categories
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentController == "ReviewManagement" ? "active" : "")"
+               asp-area="Admin" asp-controller="ReviewManagement" asp-action="Index">
+                Reviews
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentController == "UserManagement" ? "active" : "")"
+               asp-area="Admin" asp-controller="UserManagement" asp-action="Index">
+                Users &amp; Roles
+            </a>
+        </li>
+    </ul>
+</div>
+
+@if (TempData["AdminSuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["AdminErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+

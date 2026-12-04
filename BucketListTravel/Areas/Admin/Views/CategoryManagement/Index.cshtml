@@ -1,0 +1,73 @@
+@model AdminCategoriesIndexViewModel
+
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<section class="manage-page">
+    <div class="manage-header mb-4">
+        <span class="home-eyebrow text-uppercase">Administration</span>
+        <h1 class="mb-1">Category Management</h1>
+        <p class="text-muted mb-0">Create new travel categories, rename existing ones, or remove unused categories.</p>
+    </div>
+
+    <partial name="_AdminNavPartial" />
+
+    <div class="card manage-card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Add a new category</h2>
+        </div>
+        <div class="card-body p-4">
+            <partial name="_CreateCategoryPartial" model="Model.NewCategory" />
+        </div>
+    </div>
+
+    <div class="card manage-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Categories</span>
+            <span class="badge text-bg-secondary">@Model.Categories.Count() total</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 manage-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-3">Category Name</th>
+                        <th scope="col">Active Destinations</th>
+                        <th scope="col">Total Assigned</th>
+                        <th scope="col" class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Categories)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-medium">@item.Name</td>
+                            <td>@item.ActiveDestinationsCount</td>
+                            <td>@item.TotalDestinationsCount</td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Rename</a>
+                                    @if (item.TotalDestinationsCount == 0)
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete category @item.Name?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Assigned to destinations">In use</button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

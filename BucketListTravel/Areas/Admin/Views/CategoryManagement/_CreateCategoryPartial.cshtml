@@ -1,0 +1,13 @@
+@model CreateCategoryViewModel
+
+<form asp-action="Create" method="post" class="row g-2 align-items-start">
+    <div class="col-sm-9">
+        <label asp-for="Name" class="visually-hidden"></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Winter &amp; Ski, Road Trips, Islands..." />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-3 d-grid">
+        <button type="submit" class="btn btn-primary">Add Category</button>
+    </div>
+</form>
+
