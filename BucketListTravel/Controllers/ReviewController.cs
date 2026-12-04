@@ -6,6 +6,8 @@ using BucketListTravel.Services.DTOs;
 using BucketListTravel.ViewModels.Reviews;
 using static BucketListTravel.Common.EntityValidation;
 using static BucketListTravel.Common.ViewModelValidation;
+using static BucketListTravel.Common.UIConstants;
+using static BucketListTravel.Common.RoleConstants;
 
 
 namespace BucketListTravel.Controllers
@@ -207,7 +209,8 @@ namespace BucketListTravel.Controllers
                 return Challenge();
             }
 
-            int? destinationId = await _reviewService.DeleteAsync(id, userId);
+            bool isAdmin = User.IsInRole(AdministratorRoleName);
+            int? destinationId = await _reviewService.DeleteAsync(id, userId, isAdmin);
 
             if (destinationId == null)
             {

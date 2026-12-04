@@ -363,4 +363,45 @@ body {
     border-color: #2d527b;
 }
 
+.admin-nav-bar {
+    padding: 0.65rem;
+    background-color: #fff;
+    border: 1px solid #eee9dc;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(32, 59, 91, 0.04);
+}
+
+.admin-nav-bar .nav-link {
+    color: #526174;
+    font-weight: 500;
+    border-radius: 0.5rem;
+}
+
+.admin-nav-bar .nav-link:hover {
+    color: #203b5b;
+    background-color: #f4f1e9;
+}
+
+.admin-nav-bar .nav-link.active {
+    color: #fff;
+    background-color: #203b5b;
+}
+
+.admin-stat-card {
+    background-color: #fff;
+    border: 1px solid #eee9dc;
+    border-radius: 0.8rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(32, 59, 91, 0.05);
+}
+
+.admin-stat-value {
+    color: #203b5b;
+}
+
+.admin-role-badge {
+    color: #fff;
+    background-color: #b17442;
+}
+
+
 

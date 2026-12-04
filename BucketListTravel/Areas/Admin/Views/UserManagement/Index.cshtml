@@ -1,0 +1,82 @@
+@model IEnumerable<AdminUserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Users & Roles";
+}
+
+<section class="manage-page">
+    <div class="manage-header mb-4">
+        <span class="home-eyebrow text-uppercase">Administration</span>
+        <h1 class="mb-1">Users &amp; Roles</h1>
+        <p class="text-muted mb-0">View registered accounts and manage User and Administrator role assignments.</p>
+    </div>
+
+    <partial name="_AdminNavPartial" />
+
+    <div class="card manage-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Registered Users</span>
+            <span class="badge text-bg-secondary">@Model.Count() total</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 manage-table">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-3">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Roles</th>
+                        <th scope="col">Activity</th>
+                        <th scope="col" class="text-end pe-3">Role Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-medium">
+                                @item.UserName
+                                @if (item.IsCurrentUser)
+                                {
+                                    <span class="badge bg-light text-muted border ms-1">You</span>
+                                }
+                            </td>
+                            <td>@item.Email</td>
+                            <td>
+                                @if (item.IsAdministrator)
+                                {
+                                    <span class="badge admin-role-badge me-1">Administrator</span>
+                                }
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">User</span>
+                            </td>
+                            <td class="small text-muted">
+                                @item.CreatedDestinationsCount destinations &middot;
+                                @item.BucketListCount saved &middot;
+                                @item.ReviewsCount reviews
+                            </td>
+                            <td class="text-end pe-3">
+                                @if (item.IsCurrentUser)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Current admin</button>
+                                }
+                                else if (item.IsAdministrator)
+                                {
+                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Remove Administrator role from @item.UserName?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove Admin</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Grant Administrator role to @item.UserName?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Make Admin</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+

@@ -13,7 +13,7 @@
     <header class="site-header">
         <nav class="navbar navbar-expand-lg site-navbar">
             <div class="container">
-                <a class="navbar-brand site-brand" asp-controller="Home" asp-action="Index" aria-label="BucketListTravel home">
+                <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="BucketListTravel home">
                     <span>BucketList<span class="site-brand-accent">Travel</span></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
@@ -23,13 +23,20 @@
                 <div id="mainNavbar" class="collapse navbar-collapse">
                     <ul class="navbar-nav site-nav-links ms-auto align-items-lg-center">
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["area"] == null && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Destination" ? "active" : "")" asp-controller="Destination" asp-action="Index">Destinations</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["area"] == null && ViewContext.RouteData.Values["controller"]?.ToString() == "Destination" ? "active" : "")" asp-area="" asp-controller="Destination" asp-action="Index">Destinations</a>
                         </li>
+                        @if (User.IsInRole(BucketListTravel.Common.RoleConstants.AdministratorRoleName))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["area"]?.ToString() == BucketListTravel.Common.RoleConstants.AdminAreaName ? "active" : "")"
+                                   asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
+                            </li>
+                        }
                         <li class="nav-item ms-lg-2">
-                            <a class="nav-link site-nav-cta @(ViewContext.RouteData.Values["controller"]?.ToString() == "BucketList" ? "active" : "")" asp-controller="BucketList" asp-action="Index">My Bucket List <span aria-hidden="true">→</span></a>
+                            <a class="nav-link site-nav-cta @(ViewContext.RouteData.Values["area"] == null && ViewContext.RouteData.Values["controller"]?.ToString() == "BucketList" ? "active" : "")" asp-area="" asp-controller="BucketList" asp-action="Index">My Bucket List <span aria-hidden="true">→</span></a>
                         </li>
                         @await Html.PartialAsync("_LoginPartial")
                     </ul>

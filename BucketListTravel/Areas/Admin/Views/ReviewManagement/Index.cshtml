@@ -1,0 +1,93 @@
+@model IEnumerable<AdminReviewListItemViewModel>
+
+@{
+    ViewData["Title"] = "Moderate Reviews";
+}
+
+<section class="manage-page">
+    <div class="manage-header mb-4">
+        <span class="home-eyebrow text-uppercase">Administration</span>
+        <h1 class="mb-1">Review Moderation</h1>
+        <p class="text-muted mb-0">Monitor traveler reviews, hide inappropriate comments, or restore removed reviews.</p>
+    </div>
+
+    <partial name="_AdminNavPartial" />
+
+    <div class="card manage-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">All Reviews</span>
+            <span class="badge text-bg-secondary">@Model.Count() total</span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="card-body text-center py-5 text-muted">No reviews have been posted yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 manage-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" class="ps-3">Destination</th>
+                            <th scope="col">Author</th>
+                            <th scope="col">Rating</th>
+                            <th scope="col">Comment</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end pe-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="@(item.IsDeleted ? "table-light text-muted" : "")">
+                                <td class="ps-3 fw-medium">
+                                    @if (!item.IsDestinationDeleted)
+                                    {
+                                        <a asp-area="" asp-controller="Destination" asp-action="Details" asp-route-id="@item.DestinationId" class="text-decoration-none">
+                                            @item.DestinationName
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.DestinationName (deleted)</span>
+                                    }
+                                </td>
+                                <td>@item.AuthorName</td>
+                                <td class="text-nowrap text-warning-emphasis fw-semibold">★ @item.Rating / 5</td>
+                                <td class="text-break" style="max-width: 24rem;">@item.Comment</td>
+                                <td class="small text-nowrap">@item.CreatedOn</td>
+                                <td>
+                                    @if (item.IsDeleted)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deleted</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-3">
+                                    @if (item.IsDeleted)
+                                    {
+                                        <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Soft-delete this review?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
