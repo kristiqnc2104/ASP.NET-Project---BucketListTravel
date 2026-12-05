@@ -35,7 +35,10 @@ namespace BucketListTravel
             })
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<BucketListTravelDbContext>();
-            
+
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
             builder.Services.RegisterRepositoriesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
             builder.Services.RegisterServicesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
             
@@ -54,6 +57,14 @@ namespace BucketListTravel
                 app.UseExceptionHandler("/Home/Error");
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
+
+            }
+            else if (app.Environment.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();
@@ -73,6 +84,7 @@ namespace BucketListTravel
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
+            app.MapControllers();
             app.MapRazorPages();
 
             app.Run();

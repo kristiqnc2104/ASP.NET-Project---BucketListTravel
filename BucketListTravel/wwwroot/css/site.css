@@ -343,10 +343,51 @@ body {
 }
 
 .destination-filter-card {
+    position: relative;
+    z-index: 10;
+    overflow: visible;
     background-color: #fff;
     border: 1px solid #eee9dc;
     border-radius: 0.85rem;
     box-shadow: 0 0.35rem 1rem rgba(32, 59, 91, 0.05);
+}
+
+.destination-suggestions {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background-color: #fff;
+    border: 1px solid #e2dccb;
+    border-radius: 0.65rem;
+    box-shadow: 0 0.65rem 1.5rem rgba(32, 59, 91, 0.12);
+    overflow: hidden;
+}
+
+.destination-suggestion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    text-decoration: none;
+    border-bottom: 1px solid #f2efe6;
+    transition: background-color 0.15s ease;
+}
+
+.destination-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.destination-suggestion-item:hover,
+.destination-suggestion-item:focus {
+    background-color: #f8f6f0;
+    outline: none;
+}
+
+.destination-suggestion-empty {
+    padding: 0.65rem 0.85rem;
 }
 
 .destination-search-btn {

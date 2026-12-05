@@ -9,5 +9,9 @@
         public const int DestinationsPerPage = 6;
         public const int BucketListEntriesPerPage = 6;
 
+        //Live search
+        public const int MaxSearchSuggestions = 5;
+        public const int SearchTermMaxLength = 100;
+
     }
 }

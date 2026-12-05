@@ -175,6 +175,37 @@ namespace BucketListTravel.Services
             };
         }
 
+        public async Task<IEnumerable<DestinationSuggestionDto>> GetSearchSuggestionsAsync(string? term, int maxResults)
+        {
+            if (string.IsNullOrWhiteSpace(term) || maxResults <= 0)
+            {
+                return Array.Empty<DestinationSuggestionDto>();
+            }
+
+            string normalizedTerm = term.Trim().ToLower();
+
+            DestinationSuggestionDto[] suggestions = await _destinationRepository
+                .AllAsNoTracking()
+                .Where(d =>
+                    d.Name.ToLower().Contains(normalizedTerm) ||
+                    d.Country.ToLower().Contains(normalizedTerm))
+                .OrderByDescending(d => d.Name.ToLower().StartsWith(normalizedTerm))
+                .ThenBy(d => d.Name)
+                .ThenBy(d => d.Country)
+                .Take(maxResults)
+                .Select(d => new DestinationSuggestionDto
+                {
+                    Id = d.Id,
+                    Name = d.Name,
+                    Country = d.Country,
+                    CategoryName = d.Category.Name,
+                    AverageRating = Math.Round(d.Reviews.Select(r => (double?)r.Rating).Average() ?? 0.0, 1)
+                })
+                .ToArrayAsync();
+
+            return suggestions;
+        }
+
         public async Task<IEnumerable<GetAllDestinationsDto>> GetMyDestinationsAsync(string userId)
         {
             return await _destinationRepository.AllAsNoTracking()

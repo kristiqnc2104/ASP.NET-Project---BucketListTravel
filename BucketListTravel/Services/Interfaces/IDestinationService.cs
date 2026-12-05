@@ -18,6 +18,8 @@ namespace BucketListTravel.Services.Interfaces
 
         Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, DestinationFilterDto filter);
 
+        Task<IEnumerable<DestinationSuggestionDto>> GetSearchSuggestionsAsync(string? term, int maxResults);
+
         Task<IEnumerable<GetAllDestinationsDto>> GetMyDestinationsAsync(string userId);
 
         Task<DestinationForEditDto?> GetDestinationByIdAsync(int id, string userId);
