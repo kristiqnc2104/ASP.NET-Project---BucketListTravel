@@ -88,45 +88,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        (function () {
-            var urlInput = document.getElementById('ImageUrl');
-            var previewImg = document.getElementById('previewImage');
-            var placeholder = document.getElementById('previewPlaceholder');
-
-            if (!urlInput || !previewImg || !placeholder) {
-                return;
-            }
-
-            function showPlaceholder() {
-                placeholder.classList.remove('d-none');
-                placeholder.classList.add('d-flex');
-                previewImg.hidden = true;
-            }
-
-            function showImage() {
-                placeholder.classList.remove('d-flex');
-                placeholder.classList.add('d-none');
-                previewImg.hidden = false;
-            }
-
-            if (urlInput.value.trim()) {
-                previewImg.src = urlInput.value.trim();
-            }
-
-            urlInput.addEventListener('input', function () {
-                var url = urlInput.value.trim();
-
-                if (!url) {
-                    showPlaceholder();
-                    return;
-                }
-
-                previewImg.src = url;
-            });
-
-            previewImg.addEventListener('load', showImage);
-            previewImg.addEventListener('error', showPlaceholder);
-        })();
-    </script>
-}
+    <script src="~/js/destination-image-preview.js" asp-append-version="true"></script>
+}

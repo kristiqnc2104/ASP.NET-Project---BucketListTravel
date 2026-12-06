@@ -75,12 +75,5 @@ else
 </section>
 
 @section Scripts {
-    <script>
-        const selectAll = document.getElementById('selectAll');
-        if (selectAll) {
-            selectAll.addEventListener('change', function () {
-                document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = this.checked);
-            });
-        }
-    </script>
-}
+    <script src="~/js/destination-manage.js" asp-append-version="true"></script>
+}
