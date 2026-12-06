@@ -19,5 +19,13 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BucketListTravel.Common\BucketListTravel.Common.csproj" />
+    <ProjectReference Include="..\BucketListTravel.Data.Models\BucketListTravel.Data.Models.csproj" />
+    <ProjectReference Include="..\BucketListTravel.Data\BucketListTravel.Data.csproj" />
+    <ProjectReference Include="..\BucketListTravel.Services\BucketListTravel.Services.csproj" />
+    <ProjectReference Include="..\BucketListTravel.ViewModels\BucketListTravel.ViewModels.csproj" />
+  </ItemGroup>
+
 </Project>
 

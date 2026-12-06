@@ -1,6 +1,8 @@
 using BucketListTravel.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BucketListTravel.Data.Configurations
 {

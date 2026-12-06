@@ -40,7 +40,7 @@ namespace BucketListTravel
             builder.Services.AddSwaggerGen();
 
             builder.Services.RegisterRepositoriesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
-            builder.Services.RegisterServicesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
+            builder.Services.RegisterServicesFromAssembly(typeof(IDestinationService).Assembly);
             
             var app = builder.Build();
 

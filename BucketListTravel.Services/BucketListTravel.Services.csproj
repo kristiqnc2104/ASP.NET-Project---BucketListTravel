@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BucketListTravel.Common\BucketListTravel.Common.csproj" />
+    <ProjectReference Include="..\BucketListTravel.Data.Models\BucketListTravel.Data.Models.csproj" />
+    <ProjectReference Include="..\BucketListTravel.Data\BucketListTravel.Data.csproj" />
+  </ItemGroup>
+
+</Project>

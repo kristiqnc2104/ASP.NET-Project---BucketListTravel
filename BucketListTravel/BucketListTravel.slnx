@@ -1,3 +1,8 @@
 <Solution>
+  <Project Path="../BucketListTravel.Common/BucketListTravel.Common.csproj" Id="29c69164-5e28-4f36-81ee-34f83262546d" />
+  <Project Path="../BucketListTravel.Data.Models/BucketListTravel.Data.Models.csproj" Id="4334646d-45f1-4c28-9fe4-6cc6eea530a3" />
+  <Project Path="../BucketListTravel.Data/BucketListTravel.Data.csproj" Id="82d10ac7-6193-48cb-bc83-61e074cfb9f6" />
+  <Project Path="../BucketListTravel.Services/BucketListTravel.Services.csproj" Id="434a43bb-5b9e-4412-aef9-c55a451275b9" />
+  <Project Path="../BucketListTravel.ViewModels/BucketListTravel.ViewModels.csproj" Id="7701e9df-8c10-4a35-9759-cbc3a7735ea9" />
   <Project Path="BucketListTravel.csproj" />
 </Solution>
