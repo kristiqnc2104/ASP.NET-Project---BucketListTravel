@@ -2,6 +2,7 @@ using BucketListTravel.Services.DTOs;
 using BucketListTravel.Services.Interfaces;
 using BucketListTravel.ViewModels.Destinations;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using static BucketListTravel.Common.UIConstants;
 
@@ -9,9 +10,12 @@ namespace BucketListTravel.Controllers.Api
 {
     [ApiController]
     [AllowAnonymous]
+    [EnableCors(PublicApiCorsPolicyName)]
     [Route("api/destinations")]
     public class DestinationsApiController : ControllerBase
     {
+        public const string PublicApiCorsPolicyName = "PublicApiCorsPolicy";
+
         private readonly IDestinationService _destinationService;
 
         public DestinationsApiController(IDestinationService destinationService)

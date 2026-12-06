@@ -1,3 +1,4 @@
+using BucketListTravel.Controllers.Api;
 using BucketListTravel.Data;
 using BucketListTravel.Data.Configurations;
 using BucketListTravel.Extensions;
@@ -39,6 +40,23 @@ namespace BucketListTravel
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            string[] allowedOrigins = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>() ?? Array.Empty<string>();
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(DestinationsApiController.PublicApiCorsPolicyName, policy =>
+                {
+                    if (allowedOrigins.Length > 0)
+                    {
+                        policy.WithOrigins(allowedOrigins)
+                              .WithMethods("GET")
+                              .AllowAnyHeader();
+                    }
+                });
+            });
+
             builder.Services.RegisterRepositoriesFromAssembly(typeof(BucketListTravelDbContext).Assembly);
             builder.Services.RegisterServicesFromAssembly(typeof(IDestinationService).Assembly);
             
@@ -73,6 +91,8 @@ namespace BucketListTravel
             app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 
             app.UseRouting();
+
+            app.UseCors();
 
             app.UseAuthentication();
             app.UseAuthorization();
