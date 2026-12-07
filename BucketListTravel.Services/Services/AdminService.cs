@@ -6,6 +6,7 @@ using BucketListTravel.Services.DTOs.Admin;
 using BucketListTravel.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using static BucketListTravel.Common.EntityValidation;
 using static BucketListTravel.Common.ViewModelValidation;
 
 namespace BucketListTravel.Services
@@ -95,6 +96,11 @@ namespace BucketListTravel.Services
 
         public async Task<DestinationForEditDto?> GetDestinationForAdminEditAsync(int id)
         {
+            if (id <= 0)
+            {
+                return null;
+            }
+
             return await _destinationRepository
                 .AllWithDeletedAsNoTracking()
                 .Where(d => d.Id == id)
@@ -112,6 +118,19 @@ namespace BucketListTravel.Services
 
         public async Task<bool> UpdateDestinationAsAdminAsync(UpdateDestinationDto dto)
         {
+            if (dto == null ||
+                dto.Id <= 0 ||
+                string.IsNullOrWhiteSpace(dto.Name) ||
+                dto.Name.Trim().Length > DestinationNameMaxLength ||
+                string.IsNullOrWhiteSpace(dto.Country) ||
+                dto.Country.Trim().Length > DestinationCountryMaxLength ||
+                (!string.IsNullOrWhiteSpace(dto.Description) && dto.Description.Trim().Length > DestinationDescriptionMaxLength) ||
+                (!string.IsNullOrWhiteSpace(dto.ImageUrl) && dto.ImageUrl.Trim().Length > DestinationImageUrlMaxLength) ||
+                dto.CategoryId <= 0)
+            {
+                return false;
+            }
+
             Destination? destination = await _destinationRepository
                 .AllWithDeleted()
                 .FirstOrDefaultAsync(d => d.Id == dto.Id);
@@ -133,6 +152,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> SoftDeleteDestinationAsync(int id)
         {
+            if (id <= 0)
+            {
+                return false;
+            }
+
             Destination? destination = await _destinationRepository
                 .All()
                 .FirstOrDefaultAsync(d => d.Id == id);
@@ -149,6 +173,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> RestoreDestinationAsync(int id)
         {
+            if (id <= 0)
+            {
+                return false;
+            }
+
             Destination? destination = await _destinationRepository
                 .AllWithDeleted()
                 .FirstOrDefaultAsync(d => d.Id == id && d.IsDeleted);
@@ -172,7 +201,7 @@ namespace BucketListTravel.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    ActiveDestinationsCount = _destinationRepository.AllAsNoTracking().Count(d => d.CategoryId == c.Id),
+                    ActiveDestinationsCount = _destinationRepository.AllWithDeletedAsNoTracking().Count(d => d.CategoryId == c.Id && !d.IsDeleted),
                     TotalDestinationsCount = _destinationRepository.AllWithDeletedAsNoTracking().Count(d => d.CategoryId == c.Id)
                 })
                 .ToArrayAsync();
@@ -180,6 +209,11 @@ namespace BucketListTravel.Services
 
         public async Task<AdminCategoryItemDto?> GetCategoryByIdAsync(int id)
         {
+            if (id <= 0)
+            {
+                return null;
+            }
+
             return await _categoryRepository
                 .AllAsNoTracking()
                 .Where(c => c.Id == id)
@@ -187,7 +221,7 @@ namespace BucketListTravel.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    ActiveDestinationsCount = _destinationRepository.AllAsNoTracking().Count(d => d.CategoryId == c.Id),
+                    ActiveDestinationsCount = _destinationRepository.AllWithDeletedAsNoTracking().Count(d => d.CategoryId == c.Id && !d.IsDeleted),
                     TotalDestinationsCount = _destinationRepository.AllWithDeletedAsNoTracking().Count(d => d.CategoryId == c.Id)
                 })
                 .FirstOrDefaultAsync();
@@ -211,7 +245,7 @@ namespace BucketListTravel.Services
 
         public async Task<bool> CreateCategoryAsync(string name)
         {
-            if (string.IsNullOrWhiteSpace(name) || await CategoryNameExistsAsync(name))
+            if (!IsValidCategoryName(name) || await CategoryNameExistsAsync(name))
             {
                 return false;
             }
@@ -228,7 +262,7 @@ namespace BucketListTravel.Services
 
         public async Task<bool> UpdateCategoryAsync(int id, string name)
         {
-            if (string.IsNullOrWhiteSpace(name) || await CategoryNameExistsAsync(name, id))
+            if (id <= 0 || !IsValidCategoryName(name) || await CategoryNameExistsAsync(name, id))
             {
                 return false;
             }
@@ -249,6 +283,11 @@ namespace BucketListTravel.Services
 
         public async Task<(bool Success, string? ErrorMessage)> DeleteCategoryAsync(int id)
         {
+            if (id <= 0)
+            {
+                return (false, null);
+            }
+
             Category? category = await _categoryRepository
                 .All()
                 .FirstOrDefaultAsync(c => c.Id == id);
@@ -295,6 +334,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> SoftDeleteReviewAsync(int id)
         {
+            if (id <= 0)
+            {
+                return false;
+            }
+
             Review? review = await _reviewRepository
                 .AllWithDeleted()
                 .FirstOrDefaultAsync(r => r.Id == id && !r.IsDeleted);
@@ -311,6 +355,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> RestoreReviewAsync(int id)
         {
+            if (id <= 0)
+            {
+                return false;
+            }
+
             Review? review = await _reviewRepository
                 .AllWithDeleted()
                 .FirstOrDefaultAsync(r => r.Id == id && r.IsDeleted);
@@ -413,6 +462,17 @@ namespace BucketListTravel.Services
             }
 
             return (true, null);
+        }
+
+        private static bool IsValidCategoryName(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+
+            int trimmedLength = name.Trim().Length;
+            return trimmedLength >= CategoryNameMinLength && trimmedLength <= CategoryNameMaxLength;
         }
     }
 }

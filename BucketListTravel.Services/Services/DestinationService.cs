@@ -6,6 +6,7 @@ using BucketListTravel.Repository.Contracts;
 using BucketListTravel.Services.DTOs;
 using BucketListTravel.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using static BucketListTravel.Common.EntityValidation;
 
 namespace BucketListTravel.Services
 {
@@ -27,12 +28,19 @@ namespace BucketListTravel.Services
 
         public async Task CreateDestinationAsync(CreateDestinationDto model, string userId)
         {
+            if (model == null ||
+                string.IsNullOrWhiteSpace(userId) ||
+                !IsValidDestinationInput(model.Name, model.Country, model.Description, model.ImageUrl, model.CategoryId))
+            {
+                throw new ArgumentException("Invalid destination input data.");
+            }
+
             Destination destination = new Destination
             {
-                Name = model.Name,
-                Country = model.Country,
-                Description = model.Description,
-                ImageUrl = model.ImageUrl,
+                Name = model.Name.Trim(),
+                Country = model.Country.Trim(),
+                Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
+                ImageUrl = string.IsNullOrWhiteSpace(model.ImageUrl) ? null : model.ImageUrl.Trim(),
                 CategoryId = model.CategoryId,
                 OwnerId = userId
             };
@@ -43,9 +51,25 @@ namespace BucketListTravel.Services
 
         public async Task DeleteRangeAsync(IEnumerable<int> selectedIds, string userId)
         {
+            if (selectedIds == null || string.IsNullOrWhiteSpace(userId))
+            {
+                return;
+            }
+
+            int[] validIds = selectedIds.Where(id => id > 0).Distinct().ToArray();
+            if (validIds.Length == 0)
+            {
+                return;
+            }
+
             var destinations = await _destinationRepository.All()
-                .Where(d => selectedIds.Contains(d.Id) && d.OwnerId == userId)
+                .Where(d => validIds.Contains(d.Id) && d.OwnerId == userId)
                 .ToArrayAsync();
+
+            if (destinations.Length == 0)
+            {
+                return;
+            }
 
             _destinationRepository.RemoveRange(destinations);
             await _destinationRepository.SaveChangesAsync();
@@ -98,6 +122,7 @@ namespace BucketListTravel.Services
 
         public async Task<PagedResultDto<GetAllDestinationsDto>> GetAllDestinationsAsync(string? userId, DestinationFilterDto filter)
         {
+            filter ??= new DestinationFilterDto();
             int pageNumber = filter.PageNumber < 1 ? 1 : filter.PageNumber;
             int pageSize = filter.PageSize < 1 ? 1 : filter.PageSize;
 
@@ -208,6 +233,11 @@ namespace BucketListTravel.Services
 
         public async Task<IEnumerable<GetAllDestinationsDto>> GetMyDestinationsAsync(string userId)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Array.Empty<GetAllDestinationsDto>();
+            }
+
             return await _destinationRepository.AllAsNoTracking()
                 .Where(d => d.OwnerId == userId)
                 .OrderBy(d => d.Name)
@@ -231,6 +261,11 @@ namespace BucketListTravel.Services
 
         public async Task<DestinationForEditDto?> GetDestinationByIdAsync(int id, string userId)
         {
+            if (id <= 0 || string.IsNullOrWhiteSpace(userId))
+            {
+                return null;
+            }
+
             DestinationForEditDto? destinationForEdit = await _destinationRepository.AllAsNoTracking()
                 .Where(d => d.Id == id && d.OwnerId == userId)
                 .Select(d => new DestinationForEditDto
@@ -250,6 +285,11 @@ namespace BucketListTravel.Services
 
         public async Task<DestinationDetailsDto?> GetDestinationDetailsAsync(int id, string? userId)
         {
+            if (id <= 0)
+            {
+                return null;
+            }
+
             DestinationDetailsDto? destinationDetails = await _destinationRepository.AllAsNoTracking()
                 .Where(d => d.Id == id)
                 .Select(d => new DestinationDetailsDto
@@ -291,23 +331,61 @@ namespace BucketListTravel.Services
 
         public async Task<bool> UpdateDestinationAsync(UpdateDestinationDto model, string userId)
         {
+            if (model == null ||
+                model.Id <= 0 ||
+                string.IsNullOrWhiteSpace(userId) ||
+                !IsValidDestinationInput(model.Name, model.Country, model.Description, model.ImageUrl, model.CategoryId))
+            {
+                return false;
+            }
+
             var destination = await _destinationRepository.All()
                 .FirstOrDefaultAsync(d => d.Id == model.Id && d.OwnerId == userId);
-            
+
             if (destination == null)
             {
                 return false;
             }
-            
-            destination.Name = model.Name;
-            destination.Country = model.Country;
-            destination.Description = model.Description;
-            destination.ImageUrl = model.ImageUrl;
+
+            destination.Name = model.Name.Trim();
+            destination.Country = model.Country.Trim();
+            destination.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
+            destination.ImageUrl = string.IsNullOrWhiteSpace(model.ImageUrl) ? null : model.ImageUrl.Trim();
             destination.CategoryId = model.CategoryId;
 
             await _destinationRepository.SaveChangesAsync();
 
-            return true;    
+            return true;
+        }
+
+        private static bool IsValidDestinationInput(
+            string? name,
+            string? country,
+            string? description,
+            string? imageUrl,
+            int categoryId)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > DestinationNameMaxLength)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(country) || country.Trim().Length > DestinationCountryMaxLength)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(description) && description.Trim().Length > DestinationDescriptionMaxLength)
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(imageUrl) && imageUrl.Trim().Length > DestinationImageUrlMaxLength)
+            {
+                return false;
+            }
+
+            return categoryId > 0;
         }
     }
 }

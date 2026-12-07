@@ -5,6 +5,7 @@ using BucketListTravel.Repository.Contracts;
 using BucketListTravel.Services.DTOs;
 using BucketListTravel.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using static BucketListTravel.Common.EntityValidation;
 
 namespace BucketListTravel.Services
 {
@@ -22,6 +23,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> AddAsync(int destinationId, string userId)
         {
+            if (destinationId <= 0 || string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
             var destinationExists = await _destinationRepository
                 .AllAsNoTracking()
                 .AnyAsync(d => d.Id == destinationId);
@@ -64,9 +70,23 @@ namespace BucketListTravel.Services
 
         public async Task<PagedResultDto<BucketListEntryDto>> GetAllAsync(string userId, int pageNumber, int pageSize)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return new PagedResultDto<BucketListEntryDto>
+                {
+                    Items = Array.Empty<BucketListEntryDto>(),
+                    TotalCount = 0
+                };
+            }
+
             if (pageNumber < 1)
             {
                 pageNumber = 1;
+            }
+
+            if (pageSize < 1)
+            {
+                pageSize = 1;
             }
 
             IQueryable<BucketListEntry> entriesQuery = _bucketListRepository
@@ -106,6 +126,11 @@ namespace BucketListTravel.Services
 
         public async Task<BucketListEntryForEditDto?> GetForEditAsync(int id, string userId)
         {
+            if (id <= 0 || string.IsNullOrWhiteSpace(userId))
+            {
+                return null;
+            }
+
             return await _bucketListRepository
                 .AllAsNoTracking()
                 .Where(entry => entry.Id == id && entry.UserId == userId)
@@ -122,6 +147,11 @@ namespace BucketListTravel.Services
 
         public async Task<bool> UpdateAsync(UpdateBucketListEntryDto dto, string userId)
         {
+            if (dto == null || dto.Id <= 0 || string.IsNullOrWhiteSpace(userId) || !IsValidBucketListUpdate(dto))
+            {
+                return false;
+            }
+
             var entry = await _bucketListRepository.All()
                 .FirstOrDefaultAsync(e => e.Id == dto.Id && e.UserId == userId);
 
@@ -132,15 +162,20 @@ namespace BucketListTravel.Services
 
             entry.Status = dto.Status;
             entry.PlannedDate = dto.Status == VisitStatus.Planned ? dto.PlannedDate : null;
-            entry.Notes = dto.Notes;
+            entry.Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim();
 
             await _bucketListRepository.SaveChangesAsync();
-            
+
             return true;
         }
 
         public async Task<bool> RemoveAsync(int destinationId, string userId)
         {
+            if (destinationId <= 0 || string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
             var entry = await _bucketListRepository.All()
                 .FirstOrDefaultAsync(e => e.DestinationId == destinationId && e.UserId == userId);
 
@@ -148,10 +183,31 @@ namespace BucketListTravel.Services
             {
                 return false;
             }
-            
+
             _bucketListRepository.Remove(entry);
             await _bucketListRepository.SaveChangesAsync();
-            
+
+            return true;
+        }
+
+        private static bool IsValidBucketListUpdate(UpdateBucketListEntryDto dto)
+        {
+            if (!Enum.IsDefined(typeof(VisitStatus), dto.Status))
+            {
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.Notes) && dto.Notes.Trim().Length > BucketListEntryNotesMaxLength)
+            {
+                return false;
+            }
+
+            if (dto.Status == VisitStatus.Planned &&
+                (!dto.PlannedDate.HasValue || dto.PlannedDate.Value.Date < DateTime.Today))
+            {
+                return false;
+            }
+
             return true;
         }
     }
