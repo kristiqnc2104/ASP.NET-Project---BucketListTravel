@@ -1,243 +1,206 @@
-# 🌍 BucketListTravel
+# BucketListTravel
 
-> Discover remarkable destinations, curate your personal travel bucket list, plan trip checklists, share traveler reviews, and manage the catalog through a dedicated administration portal.
+A travel destination catalog and personal trip-planning web application built with ASP.NET Core 8.0 MVC, Web API, Entity Framework Core, and MS SQL Server.
 
-![.NET Version](https://img.shields.io/badge/.NET-8.0-512BD4)
-![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core_MVC_%26_Web_API-8.0-0078D4)
-![EF Core](https://img.shields.io/badge/EF_Core-8.0-68217A)
-![SQL Server](https://img.shields.io/badge/SQL_Server-Express-CC2927)
-![NUnit Tests](https://img.shields.io/badge/Tests-61_Passing-2EA44F)
-![Service Coverage](https://img.shields.io/badge/Service_Coverage-86.3%25-brightgreen)
+## Table of Contents
 
----
+- [Project Concept](#project-concept)
+- [Technologies Used](#technologies-used)
+- [Features](#features)
+- [Architecture and Layers](#architecture-and-layers)
+- [Design Decisions](#design-decisions)
+- [Services Overview](#services-overview)
+- [Database Model and Seeding](#database-model-and-seeding)
+- [Validations and Security](#validations-and-security)
+- [Setup Instructions](#setup-instructions)
+- [Default Accounts and Quick Walkthrough](#default-accounts-and-quick-walkthrough)
+- [Testing and Code Coverage](#testing-and-code-coverage)
+- [Contact](#contact)
 
-## 📋 Table of Contents
+## Project Concept
 
-- [Project Concept](#-project-concept)
-- [Technologies Used](#-technologies-used)
-- [Features](#-features)
-- [Architecture & Layers](#-architecture--layers)
-- [Design Decisions](#-design-decisions)
-- [Services Overview](#-services-overview)
-- [Database Model & Seeding](#-database-model--seeding)
-- [Validations & Security](#-validations--security)
-- [Getting Started & Setup Instructions](#-getting-started--setup-instructions)
-- [Default Accounts & Usage](#-default-accounts--usage)
-- [Testing & Code Coverage](#-testing--code-coverage)
-- [Contact](#-contact)
+BucketListTravel lets users browse travel destinations, save places they want to visit into a personal bucket list, track preparation checklists for each trip, and post reviews with ratings.
 
----
+- **Guests** can browse the paginated catalog, search by keyword, filter by category and country, sort results, use live search suggestions, and read destination reviews.
+- **Registered Users (`User` role)** can maintain a private bucket list with visit statuses (`Want to visit`, `Planned`, `Visited`), planned dates, and notes; manage interactive checklists for each saved destination; write, edit, and delete their own reviews; and create, edit, or soft-delete their own catalog destinations.
+- **Administrators (`Administrator` role)** have access to a separate `Admin` MVC Area with a statistics dashboard, destination moderation (edit, soft-delete, restore), category management, review moderation, and user role management.
 
-## 📖 Project Concept
+This project expands my initial *ASP.NET Fundamentals* application for the **ASP.NET Advanced** course at SoftUni, adding a multi-project layered architecture, an `Admin` MVC Area, role-based authorization, search/filtering/sorting, pagination, AJAX checklist toggling, a Web API endpoint with Swagger and CORS, custom error pages, and automated NUnit unit and integration tests.
 
-**BucketListTravel** is a multi-layered **ASP.NET Core 8.0 MVC & Web API** web application built for travelers who want to explore world destinations and organize future trips in one place.
-
-- **Visitors** can browse a paginated destination catalog, combine keyword search with category and country filters, sort by name, country, rating, or review popularity, use real-time live search autocomplete, and read community reviews.
-- **Registered Users** (`User` role) can build a private travel bucket list with trip statuses (*Want to Visit*, *Planned*, *Visited*), target dates, and personal notes, maintain interactive **AJAX** preparation checklists for each saved trip, publish and manage destination reviews, and contribute new destinations to the catalog.
-- **Administrators** (`Administrator` role) have access to a dedicated **`Admin` MVC Area** featuring platform analytics, destination moderation (edit, soft-delete, and restore for both seeded and user-created destinations), category management, review moderation, and user role management.
-
-Developed as an individual project for the **ASP.NET Advanced** course at SoftUni, expanding and re-architecting the initial Fundamentals prototype into a full N-tier solution with automated Unit and Integration test suites.
-
----
-
-## 🔧 Technologies Used
+## Technologies Used
 
 | Technology | Version | Purpose |
 |---|---|---|
-| **ASP.NET Core MVC & Web API** | 8.0 | Server-rendered Razor UI, MVC Areas, and RESTful JSON endpoints |
-| **Entity Framework Core** | 8.0.32 | Code-First ORM, migrations, global query filters, and seeding |
-| **MS SQL Server (Express)** | — | Relational database engine |
-| **ASP.NET Core Identity** | 8.0.32 | Authentication, cookie claims, and role-based authorization (`User`, `Administrator`) |
-| **Swashbuckle (Swagger UI)** | 8.1.4 | Interactive OpenAPI documentation for Web API endpoints in Development |
-| **Bootstrap & Custom CSS** | 5.3 | Responsive layout, cards, admin dashboard, and animated error pages |
-| **Vanilla JavaScript (`fetch`)** | ES6+ | Externalized client modules (`wwwroot/js/`) for AJAX checklists and live search |
-| **jQuery Validation** | — | Unobtrusive client-side form validation |
-| **NUnit, Moq & EF InMemory** | 4.2 / 4.20 | Unit testing of business logic in services + Coverlet code coverage |
-| **Mvc.Testing (`WebApplicationFactory`)** | 8.0.32 | End-to-end HTTP integration testing across MVC, Admin, and API routes |
+| ASP.NET Core MVC & Web API | 8.0 | Web application, MVC Areas, and JSON API endpoint |
+| Entity Framework Core | 8.0.32 | Code-First ORM, migrations, global query filters, seeding |
+| MS SQL Server (Express) | - | Relational database |
+| ASP.NET Core Identity | 8.0.32 | Cookie authentication and role management (`User`, `Administrator`) |
+| Swashbuckle.AspNetCore | 8.1.4 | OpenAPI / Swagger UI documentation in Development |
+| Bootstrap & Custom CSS | 5.1.0 | Responsive layout, forms, and custom error pages |
+| Vanilla JavaScript (`fetch`) | ES6+ | Client scripts in `wwwroot/js/` for AJAX checklists, live search, and UI actions |
+| jQuery Validation | 1.19.5 | Unobtrusive client-side form validation |
+| NUnit / Moq / EF Core InMemory | 4.2.2 / 4.20.72 / 8.0.32 | Isolated service unit testing |
+| Coverlet (`coverlet.collector`) | 6.0.2 | Code coverage collection for unit tests |
+| `Microsoft.AspNetCore.Mvc.Testing` | 8.0.32 | End-to-end HTTP integration tests via `WebApplicationFactory` |
 
----
+## Features
 
-## ✨ Features
+### Public Catalog and Live Search API
+- Paginated destination catalog (6 destinations per page) with page links that preserve active search, filter, and sort query parameters.
+- Combined keyword search (name, country, description), category filter, country filter, and 5 sorting options (Name A-Z, Name Z-A, Country A-Z, Highest Rated, Most Reviewed).
+- Live search suggestions powered by `GET /api/destinations/suggestions?term=...` (`DestinationsApiController`) and `wwwroot/js/destination-live-search.js` (200ms debounce and `AbortController`).
+- Destination details page displaying category, description, average rating, review count, and traveler reviews.
 
-### 🌐 Public Catalog & Live Search API
-- **Paginated Destinations Catalog** (`6` destinations per page) with dynamic pagination controls and route-preserving links.
-- **Search, Filtering & Sorting** — combine keyword search (name, country, description), category filter, country filter, and 5 sorting modes (*Name A–Z*, *Name Z–A*, *Country A–Z*, *Highest Rated*, *Most Reviewed*).
-- **Live Search Autocomplete (`Web API + Fetch`)** — `GET /api/destinations/suggestions?term=...` returns top matching destinations with ratings in real time (`200ms` debounce and `AbortController` cancellation).
-- **Destination Details** — rich overview displaying category, description, average star rating, total review count, and traveler reviews.
+### Personal Bucket List, Checklists, and Reviews (`User` Role)
+- Personal bucket list (6 entries per page) with status tracking (`Want to visit`, `Planned`, `Visited`), planned date validation, and notes.
+- Per-trip preparation checklists (`ChecklistItem`) with AJAX completion toggling via `fetch()` and a `<noscript>` form submit fallback that redirects back to the checklist page.
+- Destination reviews with 1-5 star ratings and comments (limited to one active review per user per destination; authors can edit or delete their own reviews).
+- Destination management page (`/Destination/Manage`) where users can add new destinations with live image URL preview, edit entries they created, and bulk soft-delete selected entries.
 
-### 🧳 Personal Bucket List, Checklists & Reviews (`User` Role)
-- **Personal Bucket List** — add/remove destinations, track visit status (*Want to Visit*, *Planned*, *Visited*), set future planned dates, and keep travel notes (`6` entries per page).
-- **Interactive Trip Checklists (`AJAX`)** — break down trip preparation into actionable tasks per bucket list entry (`ChecklistItem`), add/edit/delete tasks, and toggle completion asynchronously via `fetch()` without full-page reloads (with progressive form-post fallback).
-- **Traveler Reviews** — rate destinations from `1` to `5` stars and write comments (one active review per user per destination; owners can edit or delete their review).
-- **User Destination Management** — create new catalog destinations with live image URL preview, edit owned destinations, and bulk soft-delete owned destinations.
+### Administration Area (`Areas/Admin`, `Administrator` Role)
+All 5 Admin controllers inherit from `AdminBaseController` (decorated with `[Area("Admin")]` and `[AdminOnly]`):
+- **Dashboard (`DashboardController`):** Overview counts for users, active and deleted destinations, categories, bucket list saves, active and deleted reviews, plus the top 5 most saved destinations.
+- **Destination Moderation (`DestinationManagementController`):** View all destinations (including soft-deleted and seeded items), edit any destination with live image preview, soft-delete, and restore (blocking restores that would conflict with an active destination of the same name and country).
+- **Category Management (`CategoryManagementController`):** Create, rename, and delete unused categories (deletion is blocked if any destination references the category).
+- **Review Moderation (`ReviewManagementController`):** Inspect all reviews, soft-delete inappropriate ones, and restore deleted reviews while preventing duplicate active reviews per author/destination.
+- **User and Role Management (`UserManagementController`):** View user statistics and grant or revoke the `Administrator` role (admins cannot revoke their own admin role).
 
-### 🛡️ Administration Portal (`Areas/Admin` — `Administrator` Role)
-- **Dashboard (`DashboardController`)** — live platform metrics (users, active/deleted destinations, categories, bucket list saves, active/deleted reviews) and a leaderboard of the top 5 most saved destinations.
-- **Destination Moderation (`DestinationManagementController`)** — inspect all active and soft-deleted destinations (including seeded catalog items), edit details, soft-delete, and restore removed destinations.
-- **Category Management (`CategoryManagementController`)** — create, rename, and delete unused categories (protected against deleting categories that still hold destinations).
-- **Review Moderation (`ReviewManagementController`)** — monitor all reviews, soft-delete inappropriate content, and safely restore deleted reviews while preventing duplicate active reviews per author/destination.
-- **User & Role Management (`UserManagementController`)** — view user activity statistics and grant or revoke the `Administrator` role (with self-demotion protection).
+### Custom Error Pages
+- Custom views with SVG illustrations for `400 Bad Request`, `403 Access Denied` (`Areas/Identity/Pages/Account/AccessDenied.cshtml`), `404 Not Found`, and `500 Internal Server Error`, plus a fallback `Error.cshtml`.
 
-### 🚨 Custom Error Handling
-- Dedicated, styled error views with animated SVG illustrations for **`400 Bad Request`**, **`403 Access Denied`**, **`404 Not Found`**, and **`500 Internal Server Error`** (plus a generic fallback view) wired via `UseStatusCodePagesWithReExecute`, `UseExceptionHandler`, and ASP.NET Core Identity.
+## Architecture and Layers
 
----
-
-## 📐 Architecture & Layers
-
-The solution follows a clean **N-tier architecture** split into **8 projects** (6 application assemblies + 2 automated test assemblies) with strict one-way dependencies:
+The solution is split into 8 projects (6 application projects and 2 test projects):
 
 ```text
 ASP.NET-Project---BucketListTravel/
-│
-├── BucketListTravel.Common/             # Shared constants, enums, and base entity contracts
-│   └── Common/                          # EntityValidation, ViewModelValidation, RoleConstants, UIConstants, Enums, Models
-│
-├── BucketListTravel.Data.Models/        # Domain entity models
-│   └── Models/                          # Category, Destination, BucketListEntry, Review, ChecklistItem
-│
-├── BucketListTravel.Data/               # DbContext, Fluent API configurations, Seeding, Migrations, Repositories
-│   ├── Configurations/                  # CatalogSeedConfiguration & IdentitySeeder
+├── BucketListTravel.Common/             # Validation/UI/role constants, enums, ISoftDeletableEntity
+│   └── Common/
+├── BucketListTravel.Data.Models/        # EF Core entities: Category, Destination, BucketListEntry, Review, ChecklistItem
+│   └── Models/
+├── BucketListTravel.Data/               # DbContext, Fluent API, seeding, migrations, repositories
+│   ├── Configurations/                  # CatalogSeedConfiguration, IdentitySeeder
 │   ├── Migrations/                      # EF Core Code-First migrations
-│   └── Repository/                      # Generic BaseRepository, BaseSoftDeletableRepository & entity repositories
-│
-├── BucketListTravel.Services/           # Business logic layer (no reference to Web or ViewModels)
+│   └── Repository/                      # BaseRepository, BaseSoftDeletableRepository, entity repositories
+├── BucketListTravel.Services/           # Business logic layer (independent of Web and ViewModels)
 │   └── Services/
-│       ├── Interfaces/                  # Service contracts (IDestinationService, IBucketListService, etc.)
-│       ├── DTOs/                        # Data Transfer Objects (1 class per file)
-│       └── *Service.cs                  # DestinationService, BucketListService, ReviewService, ChecklistService, AdminService
-│
-├── BucketListTravel.ViewModels/         # Presentation ViewModels with DataAnnotations (1 class per file)
-│   └── ViewModels/                      # Admin, BucketListEntries, ChecklistItems, Common, Destinations, Reviews
-│
+│       ├── Interfaces/                  # IDestinationService, IBucketListService, IReviewService, IChecklistService, IAdminService
+│       ├── DTOs/                        # Data Transfer Objects
+│       └── *Service.cs                  # Service implementations
+├── BucketListTravel.ViewModels/         # Presentation ViewModels with validation attributes
+│   └── ViewModels/
 ├── BucketListTravel/                    # Startup ASP.NET Core MVC & Web API project
-│   ├── Areas/Admin/                     # Administration MVC Area (5 controllers + views)
-│   ├── Areas/Identity/                  # Identity Login, Register, Logout & Account pages
-│   ├── Attributes/                      # Custom [AdminOnly] authorization attribute
-│   ├── Controllers/                     # Public/User MVC controllers + Api/DestinationsApiController
-│   ├── Extensions/                      # Reflection/DI registration extensions
-│   ├── Views/                           # Razor layouts, views, partial views, and custom 400/404/500 error views
-│   ├── wwwroot/                         # Static CSS and externalized JS modules (wwwroot/js/)
-│   ├── BucketListTravel.slnx            # Visual Studio solution file
-│   └── Program.cs                       # DI container, CORS, Swagger, Identity, and middleware pipeline
-│
-├── BucketListTravel.Services.Tests/     # NUnit unit tests for all 5 services (EF Core InMemory + Moq)
-└── BucketListTravel.IntegrationTests/   # End-to-end HTTP integration tests (WebApplicationFactory<Program>)
-    └── ControllerTests/                 # DestinationControllerIntegrationTests
+│   ├── Areas/Admin/                     # Admin MVC Area (AdminBaseController + 5 controllers + views)
+│   ├── Areas/Identity/                  # Identity Razor Pages
+│   ├── Attributes/                      # [AdminOnly] authorization attribute
+│   ├── Controllers/                     # 5 MVC controllers + Api/DestinationsApiController
+│   ├── Extensions/                      # ServiceCollectionExtensions (assembly-scanning DI)
+│   ├── Views/                           # Razor layouts, views, partials, error views
+│   ├── wwwroot/                         # CSS and externalized JS modules (wwwroot/js/)
+│   ├── BucketListTravel.slnx            # Solution file
+│   └── Program.cs                       # DI, Identity, CORS, Swagger, middleware pipeline
+├── BucketListTravel.Services.Tests/     # NUnit unit tests for all 5 services
+└── BucketListTravel.IntegrationTests/   # WebApplicationFactory HTTP integration tests
+    └── ControllerTests/
 ```
 
-### Layer Dependency Graph
+### Dependency Direction
 
 ```text
-BucketListTravel (Web) ──► Services ──► Data ──► Data.Models ──► Common
-       │                      │          │            │
-       └──► ViewModels ───────┴──────────┴────────────┴────────► Common
+BucketListTravel (Web) -> Services -> Data -> Data.Models -> Common
+       |                     |         |           |
+       +-> ViewModels -------+---------+-----------+-------> Common
 ```
 
-- **Controllers** never access `BucketListTravelDbContext` or repositories directly; they validate HTTP/ViewModel input, delegate business work to `Services` via **DTOs**, and map results to **ViewModels**.
-- **`BucketListTravel.Services`** has zero dependency on `BucketListTravel.ViewModels` or `BucketListTravel` (Web).
+Controllers communicate with `Services` through DTOs (never referencing `DbContext` or EF entities directly) and map DTOs to `ViewModels` for Razor views. `BucketListTravel.Services` has no dependency on `BucketListTravel.ViewModels` or the Web project.
 
----
+## Design Decisions
 
-## 🧠 Design Decisions
+1. **Soft Delete vs. Hard Delete:** Shared public entities (`Destination` and `Review`) implement `ISoftDeletableEntity` with EF Core global query filters (`!IsDeleted`) so moderators can hide and restore records without breaking relationships. Private user records (`BucketListEntry`, cascading to `ChecklistItem`) and unused `Category` rows use hard delete to keep tables clean and let users re-add removed destinations without hitting unique index conflicts.
+2. **Filtered Unique Index and Check Constraint on Reviews:** `Reviews` enforces a unique `(AuthorId, DestinationId)` index filtered by `WHERE [IsDeleted] = 0`, plus a SQL check constraint `CK_Reviews_Rating` (`[Rating] >= 1 AND [Rating] <= 5`). If a review is soft-deleted, the author can submit a new one, and `AdminService.RestoreReviewAsync` checks for an active duplicate before restoring.
+3. **Progressive Enhancement on Checklists:** `wwwroot/js/checklist-toggle.js` toggles checklist items via `fetch()` with the form's anti-forgery token and updates the completion badge in place. If JavaScript is disabled or the request fails, a `<noscript>` submit button and standard POST redirect return the user to the same checklist page.
+4. **Scoped Read-Only CORS Policy:** Instead of enabling CORS globally across cookie-authenticated MVC endpoints, a named policy (`PublicApiCorsPolicy`, configured in `appsettings.json` and restricted to `GET`) is applied only to `DestinationsApiController` via `[EnableCors]`.
+5. **Externalized Client Scripts:** All custom JavaScript resides in `wwwroot/js/` (`site.js`, `checklist-toggle.js`, `destination-image-preview.js`, `destination-live-search.js`, `destination-manage.js`) loaded with `asp-append-version="true"`. Confirmation prompts use HTML `data-confirm` attributes and back-navigation buttons use `data-go-back`, leaving zero inline JS handlers in Razor views.
+6. **Assembly-Scanning DI Registration:** `ServiceCollectionExtensions` (`RegisterRepositoriesFromAssembly` and `RegisterServicesFromAssembly`) scans the Data and Services assemblies via reflection at startup and registers each repository and `*Service` / `I*Service` pair with scoped lifetimes automatically.
 
-1. **Hybrid Soft Delete vs. Hard Delete Strategy**
-   - **Soft Delete (`ISoftDeletableEntity` + `BaseSoftDeletableRepository`)** is used for shared public entities (**`Destination`** and **`Review`**) combined with EF Core Global Query Filters (`!IsDeleted`). Soft-deleting a destination automatically hides its dependent reviews, bucket list entries, and checklist items from public queries without destroying user data, enabling one-click **Restore** in the Admin Area.
-   - **Hard Delete (`DbSet.Remove`)** is used for private user workspace records (**`BucketListEntry`** with cascade delete to **`ChecklistItem`**) and unused **`Category`** records, avoiding database bloat and allowing users to re-add a previously removed destination without unique-index collisions.
-2. **Filtered Unique Index & Check Constraints on Reviews**
-   - `Reviews` uses a SQL Server filtered unique index `HasIndex(r => new { r.AuthorId, r.DestinationId }).IsUnique().HasFilter("[IsDeleted] = 0")` alongside `CK_Reviews_Rating` (`[Rating] >= 1 AND [Rating] <= 5`). If a review is soft-deleted, the author can write a new review, while `AdminService.RestoreReviewAsync` checks for active duplicates before restoring an older soft-deleted review.
-3. **Progressive Enhancement for Asynchronous Features**
-   - The AJAX checklist toggle (`checklist-toggle.js`) sends `X-Requested-With: XMLHttpRequest` with the form's anti-forgery token and updates the DOM badge instantly; if JavaScript is unavailable or a network error occurs, the standard `[HttpPost]` form submission handles the update seamlessly.
-4. **Scoped Read-Only CORS Policy**
-   - Rather than exposing cookie-authenticated MVC endpoints cross-origin, a named CORS policy (`PublicApiCorsPolicy`, configured via `Cors:AllowedOrigins` in `appsettings.json` and limited to `GET`) is applied exclusively to `DestinationsApiController` via `[EnableCors]`.
-5. **Externalized Client Scripts & Strict One-Model-Per-File Rule**
-   - All client-side JavaScript is organized into dedicated cached modules under `wwwroot/js/` with `asp-append-version="true"` (zero inline `<script>` blocks in Razor views), and every DTO and ViewModel resides in its own dedicated `.cs` file.
+## Services Overview
 
----
-
-## ⚡ Services Overview
-
-| Service | Contract | Responsibilities |
+| Service | Interface | Responsibilities |
 |---|---|---|
-| **`DestinationService`** | `IDestinationService` | Paginated catalog querying with keyword search, category/country filtering, 5 sorting modes, live search prefix-prioritized suggestions, category/country lookups, duplicate checks, and owner-scoped CRUD + bulk soft-deletion. |
-| **`BucketListService`** | `IBucketListService` | Adding/removing destinations to a user's personal bucket list, duplicate protection, paginated retrieval with aggregated checklist completion counters, and status/planned-date/notes updates. |
-| **`ReviewService`** | `IReviewService` | Eligibility checks (one active review per user per destination), creating/editing trimmed reviews with rating bounds (`1–5`), and soft-deletion by either the review author or an administrator. |
-| **`ChecklistService`** | `IChecklistService` | Owner-verified retrieval (uncompleted items ordered first), creation, editing, AJAX completion toggling, and hard-deletion of trip preparation tasks (`ChecklistItem`). |
-| **`AdminService`** | `IAdminService` | Platform dashboard metrics and top-5 destination rankings, global destination moderation (`IgnoreQueryFilters` edit, soft-delete, restore), category CRUD with referential safety checks, review moderation with duplicate-safe restore, and Identity role toggling (`UserManager<IdentityUser>`). |
+| `DestinationService` | `IDestinationService` | Catalog search, filtering, sorting, pagination, live search suggestions, category/country lookups (`CategoryOptionDto`), duplicate checks, owner-scoped CRUD, and bulk soft-delete. |
+| `BucketListService` | `IBucketListService` | Adding and removing destinations from a user's bucket list, duplicate checks, paginated list retrieval with checklist progress counts, and updating status, planned date, and notes. |
+| `ReviewService` | `IReviewService` | Checking review eligibility, creating and editing reviews with rating/comment validation, and soft-deleting reviews as either the author or an administrator. |
+| `ChecklistService` | `IChecklistService` | Owner-scoped checklist retrieval (uncompleted tasks first), adding, editing, toggling completion, and hard-deleting tasks. |
+| `AdminService` | `IAdminService` | Dashboard statistics and top-5 saved destinations, destination edit/soft-delete/restore (with duplicate checks), category CRUD with assignment guards, review moderation/restore, and toggling the `Administrator` role via `UserManager<IdentityUser>`. |
 
----
+## Database Model and Seeding
 
-## 💾 Database Model & Seeding
-
-### Domain Entities (5 Custom Entities + ASP.NET Core Identity)
+### Entities (5 Custom Entities + ASP.NET Core Identity)
 
 ```text
-Category (1) ─────────── (N) Destination (N) ─────────── (1) IdentityUser [optional Owner]
-                                 │
-                 ┌───────────────┴───────────────┐
-                 ▼ (N)                           ▼ (N)
-         BucketListEntry                      Review ──── (1) IdentityUser [Author]
-          │           │
-          │ (1)       └──── (1) IdentityUser [User]
-          ▼ (N)
-    ChecklistItem
+Category (1) ------- (N) Destination (N) ------- (1) IdentityUser [optional Owner]
+                              |
+              +---------------+---------------+
+              v (N)                           v (N)
+      BucketListEntry                      Review ---- (1) IdentityUser [Author]
+       |           |
+       | (1)       +---- (1) IdentityUser [User]
+       v (N)
+ ChecklistItem
 ```
 
-- **`Category`** — classification for destinations (*Beach & Islands*, *Nature & Wildlife*, *Adventure*, *Culture & History*, *Cities & Food*).
-- **`Destination`** (`ISoftDeletableEntity`) — catalog place with `Name`, `Country`, `Description`, `ImageUrl`, `CategoryId`, optional `OwnerId`, and `IsDeleted`.
-- **`BucketListEntry`** — user-specific saved destination (`Unique(UserId, DestinationId)`), `VisitStatus` enum, optional `PlannedDate`, `Notes`, and `DateAdded`.
-- **`Review`** (`ISoftDeletableEntity`) — `Rating` (`1–5`), `Comment`, `CreatedOn`, `DestinationId`, `AuthorId`, and `IsDeleted`.
-- **`ChecklistItem`** — individual trip preparation task (`Title`, `IsCompleted`, `BucketListEntryId`) cascading from `BucketListEntry`.
+- `Category`: Destination category (`Beach & Islands`, `Nature & Wildlife`, `Adventure`, `Culture & History`, `Cities & Food`).
+- `Destination`: Catalog entry with `Name`, `Country`, `Description`, `ImageUrl`, `CategoryId`, optional `OwnerId`, and `IsDeleted`.
+- `BucketListEntry`: Saved destination per user (`Unique(UserId, DestinationId)`), `Status`, optional `PlannedDate`, `Notes`, and `DateAdded` (UTC).
+- `Review`: Traveler review with `Rating` (1-5), `Comment`, `CreatedOn`, `DestinationId`, `AuthorId`, and `IsDeleted`.
+- `ChecklistItem`: Trip preparation task (`Title`, `IsCompleted`, `BucketListEntryId`) with cascade delete from `BucketListEntry`.
 
-### Automatic Database Migration & Seeding
-On application startup (`Program.cs`):
-1. **`db.Database.MigrateAsync()`** creates/updates the SQL Server database schema automatically.
-2. **`CatalogSeedConfiguration`** seeds **5 categories** and **10 curated starter destinations** (*Santorini*, *Bora Bora*, *Banff National Park*, *Galápagos Islands*, *Interlaken*, *Queenstown*, *Kyoto*, *Machu Picchu*, *Barcelona*, *Istanbul*).
-3. **`IdentitySeeder.SeedRolesAndAdminAsync`** ensures the **`Administrator`** and **`User`** roles exist, seeds the default administrator account (configurable via User Secrets / `appsettings`), and ensures existing users have at least the `User` role.
+### Automatic Migration and Seeding
+On startup (`Program.cs`):
+1. `db.Database.MigrateAsync()` creates or updates the SQL Server database schema automatically (or `EnsureCreatedAsync()` when running on EF Core InMemory during integration tests).
+2. `CatalogSeedConfiguration` seeds 5 categories and 10 starter destinations (Santorini, Bora Bora, Banff National Park, Galapagos Islands, Interlaken, Queenstown, Kyoto, Machu Picchu, Barcelona, Istanbul).
+3. `IdentitySeeder.SeedRolesAndAdminAsync` creates the `Administrator` and `User` roles, seeds the default administrator (`admin`) and standard demo user (`traveler`) accounts, and assigns the `User` role to any existing account without a role.
+4. When `Reviews` and `BucketListEntries` are both completely empty on startup, `IdentitySeeder` also seeds sample demo data for the `traveler` account (3 reviews on Santorini, Kyoto, and Banff National Park; 2 bucket list entries for Santorini and Kyoto with 5 checklist items total) so ratings, checklists, and Admin Dashboard metrics are populated out of the box.
 
----
+## Validations and Security
 
-## 🔒 Validations & Security
+### Validation Layers
+1. **Client-side:** jQuery Unobtrusive Validation (`_ValidationScriptsPartial`) checks required fields, lengths, ranges, and URLs before form submission.
+2. **Controller / ViewModel:** DataAnnotations sharing constants from `EntityValidation` and `ViewModelValidation`, `IValidatableObject` rules (requiring a non-past `PlannedDate` only when `Status == VisitStatus.Planned`), whitespace checks, and `id <= 0` guards returning `400 Bad Request`.
+3. **Service layer:** Every service validates IDs, string bounds, ownership, enum values, and business rules independently of controllers.
+4. **Database:** Column lengths and nullability, composite unique indexes on `BucketListEntries` and active `Reviews`, and the `CK_Reviews_Rating` check constraint.
 
-### Multi-Layer Data Validation
-1. **Client-Side Validation:** jQuery Unobtrusive Validation (`_ValidationScriptsPartial`) validates required fields, string lengths, URL formats, and ranges before form submission.
-2. **Presentation / Controller Validation:** DataAnnotations on ViewModels (sharing centralized constants from `EntityValidation` and `ViewModelValidation`), `IValidatableObject` custom rules (e.g. `EditBucketListEntryViewModel` requiring a non-past `PlannedDate` when status is `Planned`), whitespace-trimmed length checks, and parameter bounds (`id <= 0` returning `400 Bad Request`).
-3. **Service-Layer Defensive Validation:** Every service independently validates null/invalid IDs, string bounds, enum values, ownership, and business invariants so services remain safe even outside MVC controllers.
-4. **Database Constraints:** Column `MaxLength`/`Required` rules, unique composite indexes on `BucketListEntries(UserId, DestinationId)` and `Reviews(AuthorId, DestinationId) WHERE [IsDeleted] = 0`, and SQL check constraint `CK_Reviews_Rating`.
+### Security Measures
+- **SQL Injection:** All database queries use parameterized EF Core LINQ expressions.
+- **XSS:** Razor HTML-encodes all view output (no `@Html.Raw`), JS DOM updates use `textContent` and `createElement`, confirmation prompts use `data-confirm` attributes with zero inline JS handlers in Razor views, and `ImageUrl` fields are validated with `[Url]`.
+- **CSRF:** All 22 `[HttpPost]` actions (13 public + 9 Admin) are protected with `[ValidateAntiForgeryToken]`, including AJAX requests sent via `FormData`.
+- **IDOR and Parameter Tampering:** Entities are never bound to controller actions; the current user ID always comes from server-side claims (`ClaimTypes.NameIdentifier`); ownership is verified in database queries; `RequireUniqueEmail = true` prevents duplicate-email login conflicts; and `DeletePersonalData` detaches owned destinations and deletes user reviews and bucket list entries before deleting an account.
+- **Open Redirect:** Authentication flows use `LocalRedirect(returnUrl)`.
 
-### Security Protections
-- **SQL Injection Prevention:** 100% parameterized queries through EF Core LINQ (zero raw SQL string concatenation).
-- **XSS Prevention:** Automatic Razor HTML encoding across all `.cshtml` views (zero `@Html.Raw`), safe DOM manipulation (`textContent` / `createElement`) in external JS files, and `[Url]` validation on `ImageUrl` fields.
-- **CSRF Protection:** Explicit `[ValidateAntiForgeryToken]` on all **19 `[HttpPost]` actions** across public and `Admin` controllers (including AJAX requests via `FormData`).
-- **Parameter Tampering, Over-Posting & IDOR Protection:** Entities are never bound to controller actions; current user identity is always read server-side from claims (`ClaimTypes.NameIdentifier`); every edit/delete/checklist operation verifies ownership in the database query; `AdminService` blocks administrators from removing their own `Administrator` role.
-- **Open Redirect Protection:** `LocalRedirect(returnUrl)` is enforced on authentication flows.
-
----
-
-## 🚀 Getting Started & Setup Instructions
+## Setup Instructions
 
 ### Prerequisites
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (or LocalDB / Developer Edition)
-- [Visual Studio 2022 / 2026](https://visualstudio.microsoft.com/) (optional — full CLI workflow is supported)
+- [SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (or LocalDB)
+- Visual Studio 2022 / JetBrains Rider (or the `dotnet` CLI)
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/kristiqnc2104/ASP.NET-Project---BucketListTravel.git
 cd ASP.NET-Project---BucketListTravel
 ```
 
-### 2. Restore & Build the Project
+### 2. Restore and build
 
 ```bash
 dotnet restore BucketListTravel/BucketListTravel.csproj
 dotnet build BucketListTravel/BucketListTravel.csproj
 ```
 
-### 3. Configure Connection String / User Secrets *(Optional)*
+### 3. Connection string and User Secrets (optional)
 
-Out of the box, [BucketListTravel/appsettings.json](BucketListTravel/appsettings.json) connects to local `.\SQLEXPRESS` using Windows Authentication:
+By default, [BucketListTravel/appsettings.json](BucketListTravel/appsettings.json) connects to local `.\SQLEXPRESS` with Windows Authentication:
 
 ```json
 "ConnectionStrings": {
@@ -245,90 +208,83 @@ Out of the box, [BucketListTravel/appsettings.json](BucketListTravel/appsettings
 }
 ```
 
-If you use a different SQL Server instance (e.g. `(localdb)\MSSQLLocalDB`) or wish to override the seeded administrator credentials via **User Secrets**, run from the repository root:
+To use a different SQL Server instance or override the seeded admin/demo user credentials via User Secrets, run from the repository root:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\\MSSQLLocalDB;Database=BucketListTravel;Trusted_Connection=True;TrustServerCertificate=True" --project BucketListTravel/BucketListTravel.csproj
 dotnet user-secrets set "AdminSeed:UserName" "admin" --project BucketListTravel/BucketListTravel.csproj
 dotnet user-secrets set "AdminSeed:Email" "admin@bucketlisttravel.com" --project BucketListTravel/BucketListTravel.csproj
 dotnet user-secrets set "AdminSeed:Password" "Admin123" --project BucketListTravel/BucketListTravel.csproj
+dotnet user-secrets set "UserSeed:UserName" "traveler" --project BucketListTravel/BucketListTravel.csproj
+dotnet user-secrets set "UserSeed:Email" "traveler@bucketlisttravel.com" --project BucketListTravel/BucketListTravel.csproj
+dotnet user-secrets set "UserSeed:Password" "User123" --project BucketListTravel/BucketListTravel.csproj
 ```
 
-### 4. Run the Application
+### 4. Run the application
 
 ```bash
 dotnet run --project BucketListTravel/BucketListTravel.csproj --launch-profile https
 ```
 
-- **Web App (HTTPS):** `https://localhost:7021` *(HTTP fallback: `http://localhost:5165`)*
-- **Swagger UI (Development):** `https://localhost:7021/swagger`
-- **Visual Studio:** Open `BucketListTravel/BucketListTravel.slnx`, ensure `BucketListTravel` is the Startup Project, and press **F5**.
+- Web app (HTTPS): `https://localhost:7021` (HTTP: `http://localhost:5165`)
+- Swagger UI (Development): `https://localhost:7021/swagger`
+- Visual Studio 2022 / JetBrains Rider: open `BucketListTravel/BucketListTravel.slnx`, set `BucketListTravel` as the startup project, and run.
 
-*(Migrations and initial seeding run automatically on startup. If you ever want to apply migrations manually from the repository root, run:)*
+Migrations and seeding run automatically on startup. To apply migrations manually from the repository root:
 
 ```bash
 dotnet ef database update --project BucketListTravel.Data/BucketListTravel.Data.csproj --startup-project BucketListTravel/BucketListTravel.csproj
 ```
 
----
+## Default Accounts and Quick Walkthrough
 
-## 👤 Default Accounts & Usage
+Login at `/Identity/Account/Login` uses **Email + Password**. Unless overridden in User Secrets, two accounts are seeded automatically on first launch:
 
-### Seeded Administrator Account
-Unless overridden in User Secrets, the following administrator account is seeded automatically on first launch:
-
-| Role | Email | Username | Password |
+| Role | Login Email | Display Username | Password |
 |---|---|---|---|
-| **Administrator** | `admin@bucketlisttravel.com` | `admin` | `Admin123` |
+| Administrator | `admin@bucketlisttravel.com` | `admin` | `Admin123` |
+| User | `traveler@bucketlisttravel.com` | `traveler` | `User123` |
 
-### Registering a Standard User Account
-Navigate to `/Identity/Account/Register` and create an account (passwords require at least 6 characters, an uppercase letter, a lowercase letter, and a digit, e.g. `Travel123`). Newly registered accounts automatically receive the **`User`** role and are signed in immediately.
+Additional standard accounts can be registered at `/Identity/Account/Register` (passwords require at least 6 characters with an uppercase letter, a lowercase letter, and a digit, e.g. `Travel123`). New registrations receive the `User` role automatically.
 
----
+### Quick Test Guide for Reviewers
+- **Guest (not logged in):** Browse `/Destination` (pagination, category/country filters, sorting), type in the search box to test live suggestions (`GET /api/destinations/suggestions`), and open Santorini or Kyoto to view seeded ratings and reviews.
+- **Standard User (`traveler@bucketlisttravel.com` / `User123`):** Open `/BucketList` to inspect the pre-seeded Kyoto and Santorini trips, open a trip checklist to toggle tasks via AJAX without page reload, edit or write a destination review, manage own destinations at `/Destination/Manage`, and visit `/Admin/Dashboard` to verify the custom `403 Access Denied` page.
+- **Administrator (`admin@bucketlisttravel.com` / `Admin123`):** Open `/Admin/Dashboard` to see populated statistics and top saved destinations, test editing/soft-deleting/restoring destinations and reviews, manage categories, and toggle the `Administrator` role on other accounts in `/Admin/UserManagement`.
+- **Error Handling & API Docs:** Visit `/Destination/Details/9999` (`404`), `/Destination/Details/-1` (`400`), and `/swagger` (in Development) to inspect the custom error pages and OpenAPI definition.
 
-## 🧪 Testing & Code Coverage
+## Testing and Code Coverage
 
-The solution includes **61 automated tests** split across two dedicated NUnit test projects:
+The solution includes 61 automated NUnit tests across two test projects:
 
-### 1. Unit Tests (`BucketListTravel.Services.Tests`) — `86.3%` Service Coverage
-- **52 NUnit unit tests** following the **Arrange–Act–Assert (AAA)** pattern with isolated `EF Core InMemory` databases and `Moq` mocks (Exceeds the mandatory **65%** service business-logic coverage requirement).
-- Covers all 5 business services:
-  - `DestinationServiceTests` (15 tests) — CRUD, ownership checks, soft-delete, filtering, sorting, pagination, and live search suggestions.
-  - `BucketListServiceTests` (9 tests) — adding/removing entries, duplicate prevention, checklist count projections, and planned-date validation.
-  - `ReviewServiceTests` (9 tests) — eligibility checks, rating/comment validation, editing, and author/admin soft-deletion.
-  - `ChecklistServiceTests` (7 tests) — task ordering, creation, editing, AJAX completion toggling, and hard-deletion.
-  - `AdminServiceTests` (12 tests) — dashboard statistics, destination/review soft-delete & duplicate-safe restore, category constraints, and role management via mocked `UserManager<IdentityUser>`.
+### Unit Tests (`BucketListTravel.Services.Tests`)
+- 52 NUnit tests using isolated EF Core InMemory databases and Moq, achieving **86.33%** line coverage of `BucketListTravel.Services` (exceeds the 65% requirement):
+  - `DestinationServiceTests` (15 tests): CRUD, ownership, soft-delete, filtering, sorting, pagination, live search suggestions.
+  - `BucketListServiceTests` (9 tests): adding/removing entries, duplicate prevention, checklist count aggregation, planned date validation.
+  - `ReviewServiceTests` (9 tests): eligibility checks, rating/comment validation, editing, and author/admin soft-delete.
+  - `ChecklistServiceTests` (7 tests): ordering, adding, editing, toggling completion, and hard-delete.
+  - `AdminServiceTests` (12 tests): dashboard statistics, destination/review moderation and restore, category constraints, and role management.
 
-### 2. Integration Tests (`BucketListTravel.IntegrationTests`)
-- **9 end-to-end HTTP integration tests** powered by `BucketListTravelWebApplicationFactory<Program>` (`WebApplicationFactory`), verifying:
-  - Paginated catalog HTML rendering across pages 1 and 2 and search query filtering;
-  - Destination details rendering (`200 OK`), custom `404 Not Found` response, and custom `400 Bad Request` response for invalid IDs;
-  - Authentication redirects (`302 Redirect` to `/Identity/Account/Login`) for protected user routes (`/Destination/Manage`) and `[AdminOnly]` area routes (`/Admin/Dashboard`);
-  - JSON payload and query-length validation on `GET /api/destinations/suggestions`.
+### Integration Tests (`BucketListTravel.IntegrationTests`)
+- 9 HTTP integration tests in `DestinationControllerIntegrationTests` using `BucketListTravelWebApplicationFactory<Program>` (`WebApplicationFactory`), verifying paginated catalog pages, search filtering, destination details, custom `404` and `400` responses, login redirects for `/Destination/Manage` and `/Admin/Dashboard`, and `GET /api/destinations/suggestions`.
 
-### Running the Tests
+### Running Tests
 
-Run the **Unit Tests** and **Integration Tests** from the repository root (compatible with `.NET 8.0+` CLI):
+Run both test suites from the repository root:
 
 ```bash
 dotnet test BucketListTravel.Services.Tests/BucketListTravel.Services.Tests.csproj
 dotnet test BucketListTravel.IntegrationTests/BucketListTravel.IntegrationTests.csproj
 ```
 
-Run Unit Tests with **Coverlet XPlat Code Coverage** collection:
+Run unit tests with Coverlet code coverage:
 
 ```bash
 dotnet test BucketListTravel.Services.Tests/BucketListTravel.Services.Tests.csproj --collect:"XPlat Code Coverage"
 ```
 
----
+## Contact
 
-## 📬 Contact
+Kristiyan - [@kristiqnc2104](https://github.com/kristiqnc2104)
 
-**Kristiyan** – [@kristiqnc2104](https://github.com/kristiqnc2104)
-
-Repository: [https://github.com/kristiqnc2104/ASP.NET-Project---BucketListTravel](https://github.com/kristiqnc2104/ASP.NET-Project---BucketListTravel)
-
----
-
-*Built as an individual project for the **ASP.NET Advanced** course at SoftUni.*
+Repository: https://github.com/kristiqnc2104/ASP.NET-Project---BucketListTravel
