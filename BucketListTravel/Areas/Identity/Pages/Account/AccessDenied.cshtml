@@ -1,10 +1,34 @@
 @page
 @model AccessDeniedModel
 @{
-    ViewData["Title"] = "Access denied";
+    ViewData["Title"] = "Access Denied";
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">You do not have access to this resource.</p>
-</header>
+@section Styles {
+    <link rel="stylesheet" href="~/css/error-pages.css" asp-append-version="true" />
+}
+
+<section class="error-page">
+    <div class="error-card">
+        <svg class="error-illustration" viewBox="0 0 200 200" aria-hidden="true">
+            <ellipse class="error-shadow" cx="100" cy="176" rx="44" ry="6" fill="#eee9dc" />
+            <g class="error-float">
+                <path d="M74 84 V64 A26 26 0 0 1 126 64 V84" fill="none" stroke="#203b5b" stroke-width="8" stroke-linecap="round" />
+                <rect x="56" y="82" width="88" height="74" rx="14" fill="#f4f1e9" stroke="#203b5b" stroke-width="4" />
+                <rect x="64" y="90" width="72" height="58" rx="9" fill="none" stroke="#d9d2c3" stroke-width="2" stroke-dasharray="5 5" />
+                <circle cx="100" cy="114" r="9" fill="#b17442" />
+                <path d="M96 120 L94 136 H106 L104 120 Z" fill="#b17442" />
+            </g>
+        </svg>
+
+        <div class="error-code">403</div>
+        <span class="error-eyebrow">Restricted zone</span>
+        <h1 class="error-title">You don't have permission to access this area</h1>
+        <p class="error-message">
+            This page requires elevated permissions. If you need administrative access,
+            please sign in with an administrator account or return to the catalog.
+        </p>
+
+        <partial name="~/Views/Shared/Errors/_ErrorActionsPartial.cshtml" />
+    </div>
+</section>

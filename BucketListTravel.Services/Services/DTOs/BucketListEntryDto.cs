@@ -1,6 +1,4 @@
 ﻿using BucketListTravel.Common.Enums;
-using Microsoft.AspNetCore.Identity;
-using System.ComponentModel.DataAnnotations;
 
 namespace BucketListTravel.Services.DTOs
 {
