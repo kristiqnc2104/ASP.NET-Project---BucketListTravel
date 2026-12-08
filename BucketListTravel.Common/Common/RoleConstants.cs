@@ -9,6 +9,10 @@ namespace BucketListTravel.Common
         public const string DefaultAdminUserName = "admin";
         public const string DefaultAdminEmail = "admin@bucketlisttravel.com";
         public const string DefaultAdminPassword = "Admin123";
+
+        public const string DefaultUserUserName = "traveler";
+        public const string DefaultUserEmail = "traveler@bucketlisttravel.com";
+        public const string DefaultUserPassword = "User123";
     }
 }
 

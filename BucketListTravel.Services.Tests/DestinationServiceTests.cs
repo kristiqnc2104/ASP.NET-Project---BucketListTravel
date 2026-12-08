@@ -17,7 +17,6 @@ namespace BucketListTravel.Services.Tests
         [SetUp]
         public async Task SetUp()
         {
-            // Arrange
             var options = new DbContextOptionsBuilder<BucketListTravelDbContext>()
                 .UseInMemoryDatabase($"DestinationsTestDb_{Guid.NewGuid():N}")
                 .Options;
@@ -168,20 +167,16 @@ namespace BucketListTravel.Services.Tests
         [Test]
         public async Task GetAllCategoriesAsync_ExistingCategories_ReturnsOrderedByName()
         {
-            // Arrange & Act
-            Category[] categories = (await _service.GetAllCategoriesAsync()).ToArray();
+            CategoryOptionDto[] categories = (await _service.GetAllCategoriesAsync()).ToArray();
 
-            // Assert
             Assert.That(categories.Select(c => c.Name), Is.EqualTo(new[] { "Beach", "Mountain" }));
         }
 
         [Test]
         public async Task GetAllCountriesAsync_ActiveDestinations_ReturnsDistinctSortedCountries()
         {
-            // Arrange & Act
             string[] countries = (await _service.GetAllCountriesAsync()).ToArray();
 
-            // Assert
             Assert.That(countries, Is.EqualTo(new[] { "Greece", "Switzerland" }));
         }
 

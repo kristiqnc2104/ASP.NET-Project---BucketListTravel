@@ -23,7 +23,6 @@ namespace BucketListTravel.Services.Tests
         [SetUp]
         public async Task SetUp()
         {
-            // Arrange
             var options = new DbContextOptionsBuilder<BucketListTravelDbContext>()
                 .UseInMemoryDatabase($"AdminServiceTestDb_{Guid.NewGuid():N}")
                 .Options;
@@ -117,10 +116,8 @@ namespace BucketListTravel.Services.Tests
         [Test]
         public async Task GetDashboardStatsAsync_SeededData_ComputesAllMetricsAndTopDestinations()
         {
-            // Arrange & Act
             AdminDashboardStatsDto stats = await _service.GetDashboardStatsAsync();
 
-            // Assert
             Assert.That(stats.TotalUsers, Is.EqualTo(2));
             Assert.That(stats.ActiveDestinations, Is.EqualTo(1));
             Assert.That(stats.DeletedDestinations, Is.EqualTo(1));
@@ -130,10 +127,8 @@ namespace BucketListTravel.Services.Tests
         [Test]
         public async Task GetAllDestinationsWithDeletedAsync_MixedDestinations_IncludesSoftDeleted()
         {
-            // Arrange & Act
             AdminDestinationItemDto[] all = (await _service.GetAllDestinationsWithDeletedAsync()).ToArray();
 
-            // Assert
             Assert.That(all, Has.Length.EqualTo(2));
             Assert.That(all[0].IsDeleted, Is.False);
             Assert.That(all[1].IsDeleted, Is.True);
@@ -222,11 +217,9 @@ namespace BucketListTravel.Services.Tests
         [Test]
         public async Task DeleteCategoryAsync_UsedVsUnusedCategory_EnforcesDestinationConstraint()
         {
-            // Arrange & Act
             var blockedResult = await _service.DeleteCategoryAsync(1);
             var allowedResult = await _service.DeleteCategoryAsync(2);
 
-            // Assert
             Assert.That(blockedResult.Success, Is.False);
             Assert.That(allowedResult.Success, Is.True);
         }
@@ -263,10 +256,8 @@ namespace BucketListTravel.Services.Tests
         [Test]
         public async Task GetAllUsersAsync_ExistingUsers_MapsRolesAndActivityCounts()
         {
-            // Arrange & Act
             AdminUserItemDto[] users = (await _service.GetAllUsersAsync()).ToArray();
 
-            // Assert
             Assert.That(users, Has.Length.EqualTo(2));
             Assert.That(users.Single(u => u.Id == "admin-1").IsAdministrator, Is.True);
             Assert.That(users.Single(u => u.Id == "user-1").ReviewsCount, Is.EqualTo(1));

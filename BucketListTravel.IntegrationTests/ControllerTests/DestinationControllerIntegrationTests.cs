@@ -13,7 +13,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            // Arrange
             _factory = new BucketListTravelWebApplicationFactory<Program>();
             _client = _factory.CreateClient();
             _noRedirectClient = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -33,7 +32,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Index_AnonymousUser_ReturnsPaginatedHtmlWithSeededDestinations()
         {
-            // Arrange & Act
             HttpResponseMessage firstPageResponse = await _client.GetAsync("/Destination");
             string firstPageContent = await firstPageResponse.Content.ReadAsStringAsync();
 
@@ -53,7 +51,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Index_AnonymousUserWithSearchTerm_ReturnsFilteredDestination()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _client.GetAsync("/Destination?searchTerm=Kyoto");
             string content = await response.Content.ReadAsStringAsync();
 
@@ -66,7 +63,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Details_AnonymousUserExistingSeededDestination_ReturnsOkWithDetails()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _client.GetAsync("/Destination/Details/1");
             string content = await response.Content.ReadAsStringAsync();
 
@@ -80,7 +76,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Details_AnonymousUserNonExistingDestination_ReturnsNotFoundStatus()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _client.GetAsync("/Destination/Details/9999");
 
             // Assert
@@ -91,7 +86,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Details_AnonymousUserInvalidNegativeId_ReturnsBadRequestStatus()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _client.GetAsync("/Destination/Details/-1");
 
             // Assert
@@ -102,7 +96,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task Manage_AnonymousUser_RedirectsToIdentityLoginPage()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _noRedirectClient.GetAsync("/Destination/Manage");
 
             // Assert
@@ -113,7 +106,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task AdminDashboard_AnonymousUser_RedirectsToIdentityLoginPage()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _noRedirectClient.GetAsync("/Admin/Dashboard");
 
             // Assert
@@ -124,7 +116,6 @@ namespace BucketListTravel.IntegrationTests.ControllerTests
         [Test]
         public async Task GetSuggestionsApi_ValidSearchTerm_ReturnsOkJsonWithMatchingDestination()
         {
-            // Arrange & Act
             HttpResponseMessage response = await _client.GetAsync("/api/destinations/suggestions?term=San");
             string json = await response.Content.ReadAsStringAsync();
 

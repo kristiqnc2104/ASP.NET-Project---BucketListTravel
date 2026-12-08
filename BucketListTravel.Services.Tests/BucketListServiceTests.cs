@@ -17,7 +17,6 @@ namespace BucketListTravel.Services.Tests
         [SetUp]
         public async Task SetUp()
         {
-            // Arrange
             var options = new DbContextOptionsBuilder<BucketListTravelDbContext>()
                 .UseInMemoryDatabase($"BucketListTestDb_{Guid.NewGuid():N}")
                 .Options;
