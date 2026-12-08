@@ -40,8 +40,8 @@ namespace BucketListTravel.Services
             int allDestinations = await _destinationRepository.AllWithDeletedAsNoTracking().CountAsync();
             int totalCategories = await _categoryRepository.AllAsNoTracking().CountAsync();
             int totalBucketListSaves = await _bucketListRepository.AllAsNoTracking().CountAsync();
-            int activeReviews = await _reviewRepository.AllAsNoTracking().CountAsync();
-            int allReviews = await _reviewRepository.AllWithDeletedAsNoTracking().CountAsync();
+            int activeReviews = await _reviewRepository.AllWithDeletedAsNoTracking().CountAsync(r => !r.IsDeleted);
+            int deletedReviews = await _reviewRepository.AllWithDeletedAsNoTracking().CountAsync(r => r.IsDeleted);
 
             IEnumerable<TopDestinationStatDto> topDestinations = await _destinationRepository
                 .AllAsNoTracking()
@@ -68,7 +68,7 @@ namespace BucketListTravel.Services
                 TotalCategories = totalCategories,
                 TotalBucketListSaves = totalBucketListSaves,
                 ActiveReviews = activeReviews,
-                DeletedReviews = allReviews - activeReviews,
+                DeletedReviews = deletedReviews,
                 TopSavedDestinations = topDestinations
             };
         }
@@ -183,6 +183,21 @@ namespace BucketListTravel.Services
                 .FirstOrDefaultAsync(d => d.Id == id && d.IsDeleted);
 
             if (destination == null)
+            {
+                return false;
+            }
+
+            string normalizedName = destination.Name.Trim().ToLower();
+            string normalizedCountry = destination.Country.Trim().ToLower();
+
+            bool hasActiveDuplicate = await _destinationRepository
+                .AllAsNoTracking()
+                .AnyAsync(d =>
+                    d.Id != destination.Id &&
+                    d.Name.ToLower() == normalizedName &&
+                    d.Country.ToLower() == normalizedCountry);
+
+            if (hasActiveDuplicate)
             {
                 return false;
             }
@@ -397,7 +412,7 @@ namespace BucketListTravel.Services
             var adminUserIds = adminUsers.Select(u => u.Id).ToHashSet();
 
             var destinationCounts = await _destinationRepository
-                .AllWithDeletedAsNoTracking()
+                .AllAsNoTracking()
                 .Where(d => d.OwnerId != null)
                 .GroupBy(d => d.OwnerId!)
                 .Select(g => new { UserId = g.Key, Count = g.Count() })

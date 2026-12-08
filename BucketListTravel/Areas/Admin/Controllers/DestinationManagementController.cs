@@ -159,7 +159,8 @@ namespace BucketListTravel.Areas.Admin.Controllers
             bool restored = await _adminService.RestoreDestinationAsync(id);
             if (!restored)
             {
-                return NotFound();
+                TempData["AdminErrorMessage"] = "Could not restore this destination (an active destination with the same name and country may already exist).";
+                return RedirectToAction(nameof(Index));
             }
 
             TempData["AdminSuccessMessage"] = "Destination was restored.";

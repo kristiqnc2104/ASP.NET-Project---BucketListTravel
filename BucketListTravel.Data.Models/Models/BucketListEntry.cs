@@ -20,7 +20,7 @@ namespace BucketListTravel.Data.Models
         [MaxLength(BucketListEntryNotesMaxLength)]
         public string? Notes { get; set; }
 
-        public DateTime DateAdded { get; set; } = DateTime.Now;
+        public DateTime DateAdded { get; set; } = DateTime.UtcNow;
 
         public string UserId { get; set; } = null!;
 

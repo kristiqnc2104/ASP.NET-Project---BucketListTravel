@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using BucketListTravel.Data;
 
@@ -16,15 +17,18 @@ public class DeletePersonalDataModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly BucketListTravelDbContext _dbContext;
     private readonly ILogger<DeletePersonalDataModel> _logger;
 
     public DeletePersonalDataModel(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
+        BucketListTravelDbContext dbContext,
         ILogger<DeletePersonalDataModel> logger)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _dbContext = dbContext;
         _logger = logger;
     }
 
@@ -86,8 +90,32 @@ public class DeletePersonalDataModel : PageModel
             }
         }
 
-        var result = await _userManager.DeleteAsync(user);
         var userId = await _userManager.GetUserIdAsync(user);
+
+        var ownedDestinations = await _dbContext.Destinations
+            .IgnoreQueryFilters()
+            .Where(d => d.OwnerId == userId)
+            .ToListAsync();
+        foreach (var destination in ownedDestinations)
+        {
+            destination.OwnerId = null;
+        }
+
+        var userReviews = await _dbContext.Reviews
+            .IgnoreQueryFilters()
+            .Where(r => r.AuthorId == userId)
+            .ToListAsync();
+        _dbContext.Reviews.RemoveRange(userReviews);
+
+        var userBucketListEntries = await _dbContext.BucketListEntries
+            .IgnoreQueryFilters()
+            .Where(e => e.UserId == userId)
+            .ToListAsync();
+        _dbContext.BucketListEntries.RemoveRange(userBucketListEntries);
+
+        await _dbContext.SaveChangesAsync();
+
+        var result = await _userManager.DeleteAsync(user);
         if (!result.Succeeded)
         {
             throw new InvalidOperationException($"Unexpected error occurred deleting user.");

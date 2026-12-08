@@ -259,6 +259,11 @@ namespace BucketListTravel.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditDestinationViewModel viewModel)
         {
+            if (viewModel.Id <= 0)
+            {
+                return BadRequest();
+            }
+
             var userId = GetCurrentUserId();
 
             if (userId == null)

@@ -1,5 +1,4 @@
 ﻿using BucketListTravel.Common.Enums;
-using BucketListTravel.Data;
 using BucketListTravel.Data.Models;
 using BucketListTravel.Repository.Contracts;
 using BucketListTravel.Services.DTOs;

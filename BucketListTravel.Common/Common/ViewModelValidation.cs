@@ -25,7 +25,6 @@
         public const string ViewModelChecklistItemTitleRequiredErrorMessage = "Task title is required.";
         public const string ViewModelChecklistItemTitleLengthErrorMessage = "Task title must be between {2} and {1} characters.";
         public const string ViewModelChecklistItemTitleWhitespaceErrorMessage = "Task title must contain at least 2 non-whitespace characters.";
-        public const string ViewModelChecklistItemDuplicateErrorMessage = "This task is already in your checklist.";
 
         //Error messages for validation of Category viewModels
         public const string ViewModelCategoryNameRequiredErrorMessage = "Category name is required.";

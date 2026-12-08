@@ -6,7 +6,6 @@ using BucketListTravel.Services.DTOs;
 using BucketListTravel.ViewModels.Reviews;
 using static BucketListTravel.Common.EntityValidation;
 using static BucketListTravel.Common.ViewModelValidation;
-using static BucketListTravel.Common.UIConstants;
 using static BucketListTravel.Common.RoleConstants;
 
 
@@ -47,8 +46,13 @@ namespace BucketListTravel.Controllers
 
             if (string.IsNullOrWhiteSpace(destinationName))
             {
-                return RedirectToAction(nameof(DestinationController.Details), "Destination",
-                    new { id = destinationId });
+                if (await _reviewService.HasUserReviewedAsync(destinationId, userId))
+                {
+                    return RedirectToAction(nameof(DestinationController.Details), "Destination",
+                        new { id = destinationId });
+                }
+
+                return NotFound();
             }
 
             CreateReviewViewModel reviewViewModel = new CreateReviewViewModel

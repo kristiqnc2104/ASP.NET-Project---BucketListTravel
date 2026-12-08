@@ -1,7 +1,5 @@
 ﻿using BucketListTravel.Repository.Common;
 using BucketListTravel.Repository.Contracts.Common;
-using BucketListTravel.Services;
-using BucketListTravel.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -49,11 +47,23 @@ namespace BucketListTravel.Extensions
             this IServiceCollection serviceCollection,
             Assembly serviceAssembly)
         {
-            serviceCollection.AddScoped<IDestinationService, DestinationService>();
-            serviceCollection.AddScoped<IBucketListService, BucketListService>();
-            serviceCollection.AddScoped<IChecklistService, ChecklistService>();
-            serviceCollection.AddScoped<IReviewService, ReviewService>();
-            serviceCollection.AddScoped<IAdminService, AdminService>();
+            Type[] serviceImplTypes = serviceAssembly
+                .GetTypes()
+                .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Service"))
+                .ToArray();
+
+            foreach (Type serviceType in serviceImplTypes)
+            {
+                Type? interfaceType = serviceType
+                    .GetInterfaces()
+                    .FirstOrDefault(i => i.Name == $"I{serviceType.Name}");
+
+                if (interfaceType != null)
+                {
+                    serviceCollection.AddScoped(interfaceType, serviceType);
+                }
+            }
+
             return serviceCollection;
         }
     }

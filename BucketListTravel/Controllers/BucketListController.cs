@@ -2,7 +2,6 @@
 using BucketListTravel.Services.Interfaces;
 using BucketListTravel.ViewModels.BucketListEntries;
 using BucketListTravel.ViewModels.Common;
-using BucketListTravel.Common.Enums;
 using Microsoft.AspNetCore.Mvc;
 using static BucketListTravel.Common.UIConstants;
 using Microsoft.AspNetCore.Authorization;
@@ -115,6 +114,11 @@ namespace BucketListTravel.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditBucketListEntryViewModel viewModel)
         {
+            if (viewModel.Id <= 0)
+            {
+                return BadRequest();
+            }
+
             var userId = GetCurrentUserId();
 
             if (userId == null)
@@ -161,12 +165,7 @@ namespace BucketListTravel.Controllers
                 return BadRequest();
             }
 
-            bool isAdded = await _bucketListService.AddAsync(destinationId, userId);
-
-            if (!isAdded)
-            {
-                return BadRequest();
-            }
+            await _bucketListService.AddAsync(destinationId, userId);
 
             return RedirectToAction(nameof(Index));
         }

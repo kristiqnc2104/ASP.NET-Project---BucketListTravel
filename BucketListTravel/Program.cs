@@ -2,7 +2,6 @@ using BucketListTravel.Controllers.Api;
 using BucketListTravel.Data;
 using BucketListTravel.Data.Configurations;
 using BucketListTravel.Extensions;
-using BucketListTravel.Services;
 using BucketListTravel.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +26,7 @@ namespace BucketListTravel
 
             builder.Services.AddDefaultIdentity<IdentityUser>(options =>
             {
+                options.User.RequireUniqueEmail = true;
                 options.SignIn.RequireConfirmedAccount = false;
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = true;
@@ -81,14 +81,11 @@ namespace BucketListTravel
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
-
             }
-            else if (app.Environment.IsDevelopment())
+            else
             {
                 app.UseDeveloperExceptionPage();
-
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }

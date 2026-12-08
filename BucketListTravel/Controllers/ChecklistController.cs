@@ -205,7 +205,7 @@ namespace BucketListTravel.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Toggle(int id)
+        public async Task<IActionResult> Toggle(int id, int? bucketListEntryId = null)
         {
             if (id <= 0)
             {
@@ -229,6 +229,11 @@ namespace BucketListTravel.Controllers
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 return Json(new { isCompleted = isCompleted.Value });
+            }
+
+            if (bucketListEntryId.HasValue && bucketListEntryId.Value > 0)
+            {
+                return RedirectToAction(nameof(Index), new { bucketListEntryId = bucketListEntryId.Value });
             }
 
             return RedirectToAction(nameof(BucketListController.Index), "BucketList");
