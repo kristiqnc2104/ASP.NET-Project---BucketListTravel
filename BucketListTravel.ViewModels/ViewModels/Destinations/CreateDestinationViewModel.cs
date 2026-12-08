@@ -20,9 +20,11 @@ namespace BucketListTravel.ViewModels.Destinations
 
         [MaxLength(DestinationImageUrlMaxLength, ErrorMessage = ViewModelDestinationImageUrlMaxLengthErrorMessage)]
         [Url(ErrorMessage = ViewModelDestinationImageUrlInvalidErrorMessage)]
+        [Display(Name = "Image URL")]
         public string? ImageUrl { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = ViewModelDestinationCategoryRequiredErrorMessage)]
+        [Display(Name = "Category")]
         public int CategoryId { get; set; }
 
 

@@ -28,7 +28,7 @@
                 {
                     <a asp-area="" asp-controller="Review" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
                 }
-                <form asp-area="" asp-controller="Review" asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this review?');">
+                <form asp-area="" asp-controller="Review" asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete this review?">
                     <button type="submit" class="btn btn-sm btn-outline-danger">@(Model.IsOwner ? "Delete" : "Delete (Admin)")</button>
                 </form>
             </div>

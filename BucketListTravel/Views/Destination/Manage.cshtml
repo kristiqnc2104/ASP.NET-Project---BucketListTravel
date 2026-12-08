@@ -31,7 +31,7 @@
 }
 else
 {
-    <form asp-action="DeleteSelected" method="post" onsubmit="return confirm('Delete the selected destinations?');">
+    <form id="deleteSelectedForm" asp-action="DeleteSelected" method="post">
         <div class="card manage-card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold">Your destinations</span>
@@ -66,7 +66,7 @@ else
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center gap-2">
                 <span class="small text-muted">Select destinations to remove them.</span>
-                <button type="submit" class="btn btn-sm btn-danger">Delete Selected</button>
+                <button type="submit" id="deleteSelectedBtn" class="btn btn-sm btn-danger" disabled>Delete Selected</button>
             </div>
         </div>
     </form>
@@ -76,4 +76,4 @@ else
 
 @section Scripts {
     <script src="~/js/destination-manage.js" asp-append-version="true"></script>
-}
+}

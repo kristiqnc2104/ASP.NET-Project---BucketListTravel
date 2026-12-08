@@ -69,7 +69,7 @@ else
                             </a>
                             <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
 
-                            <form asp-controller="BucketList" asp-action="Remove" asp-route-destinationId="@item.DestinationId" method="post">
+                            <form asp-controller="BucketList" asp-action="Remove" asp-route-destinationId="@item.DestinationId" method="post" data-confirm="Remove @item.DestinationName from your bucket list? Its checklist tasks will also be deleted.">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
                             </form>
                         </div>

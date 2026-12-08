@@ -61,13 +61,13 @@
                                 }
                                 else if (item.IsAdministrator)
                                 {
-                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Remove Administrator role from @item.UserName?');">
+                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" data-confirm="Remove Administrator role from @item.UserName?">
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Remove Admin</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Grant Administrator role to @item.UserName?');">
+                                    <form asp-action="ToggleAdmin" asp-route-userId="@item.Id" method="post" class="d-inline" data-confirm="Grant Administrator role to @item.UserName?">
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Make Admin</button>
                                     </form>
                                 }

@@ -1,5 +1,4 @@
-﻿using BucketListTravel.Data.Models;
-using BucketListTravel.Services.DTOs;
+﻿using BucketListTravel.Services.DTOs;
 namespace BucketListTravel.Services.Interfaces
 {
     public interface IDestinationService
@@ -8,7 +7,7 @@ namespace BucketListTravel.Services.Interfaces
 
         Task DeleteRangeAsync(IEnumerable<int> selectedIds, string userId);
 
-        Task<IEnumerable<Category>> GetAllCategoriesAsync();
+        Task<IEnumerable<CategoryOptionDto>> GetAllCategoriesAsync();
 
         Task<IEnumerable<string>> GetAllCountriesAsync();
 

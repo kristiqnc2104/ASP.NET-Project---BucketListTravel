@@ -70,10 +70,26 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-lg-4">
+            <div class="card edit-card">
+                <div class="card-header">
+                    <h2 class="h5 mb-0">Image preview</h2>
+                </div>
+                <div class="card-body">
+                    <div id="previewPlaceholder" class="destination-preview-placeholder bg-light rounded d-flex align-items-center justify-content-center">
+                        <span class="text-muted">No image yet</span>
+                    </div>
+                    <img id="previewImage" class="destination-preview-image img-fluid rounded" alt="Destination preview" hidden />
+                    <p class="small text-muted mt-3 mb-0">The preview updates when you change the image URL.</p>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/destination-image-preview.js" asp-append-version="true"></script>
 }
 

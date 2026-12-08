@@ -9,7 +9,7 @@
     <div class="manage-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h1 class="mb-1">Trip Checklist: @Model.DestinationName</h1>
-            <p class="text-muted mb-0">@Model.Country &mdash; prepare everything you need before your trip.</p>
+            <p class="text-muted mb-0">@Model.Country - prepare everything you need before your trip.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a asp-controller="Destination" asp-action="Details" asp-route-id="@Model.DestinationId" class="btn btn-outline-primary">Destination Details</a>
@@ -49,18 +49,25 @@
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center gap-3 py-3">
                         <form asp-controller="Checklist" asp-action="Toggle" asp-route-id="@item.Id" method="post" class="d-flex align-items-center gap-3 flex-grow-1 mb-0 checklist-toggle-form">
+                            <input type="hidden" name="bucketListEntryId" value="@Model.BucketListEntryId" />
                             <input type="checkbox"
+                                   id="checklist-item-@item.Id"
                                    class="form-check-input mt-0 checklist-checkbox"
                                    checked="@item.IsCompleted"
                                    aria-label="Mark @item.Title as completed" />
-                            <span class="checklist-title @(item.IsCompleted ? "text-decoration-line-through text-muted" : "fw-medium")">
+                            <label for="checklist-item-@item.Id"
+                                   class="checklist-title mb-0 @(item.IsCompleted ? "text-decoration-line-through text-muted" : "fw-medium")"
+                                   style="cursor: pointer;">
                                 @item.Title
-                            </span>
+                            </label>
+                            <noscript>
+                                <button type="submit" class="btn btn-sm btn-outline-primary ms-2">Toggle</button>
+                            </noscript>
                         </form>
 
                         <div class="d-flex align-items-center gap-2 flex-shrink-0">
                             <a asp-controller="Checklist" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                            <form asp-controller="Checklist" asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Delete this task?');">
+                            <form asp-controller="Checklist" asp-action="Delete" asp-route-id="@item.Id" method="post" data-confirm="Delete this task?">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                         </div>

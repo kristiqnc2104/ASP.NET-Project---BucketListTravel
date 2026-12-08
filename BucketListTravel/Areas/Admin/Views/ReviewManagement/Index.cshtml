@@ -77,7 +77,7 @@
                                     }
                                     else
                                     {
-                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Soft-delete this review?');">
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Soft-delete this review?">
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                         </form>
                                     }

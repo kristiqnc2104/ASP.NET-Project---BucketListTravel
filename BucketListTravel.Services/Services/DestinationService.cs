@@ -1,6 +1,5 @@
 ﻿
 using BucketListTravel.Common.Enums;
-using BucketListTravel.Data;
 using BucketListTravel.Data.Models;
 using BucketListTravel.Repository.Contracts;
 using BucketListTravel.Services.DTOs;
@@ -75,14 +74,17 @@ namespace BucketListTravel.Services
             await _destinationRepository.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
+        public async Task<IEnumerable<CategoryOptionDto>> GetAllCategoriesAsync()
         {
-            IEnumerable<Category> categories = await _categoryRepository
+            return await _categoryRepository
                 .AllAsNoTracking()
                 .OrderBy(c => c.Name)
+                .Select(c => new CategoryOptionDto
+                {
+                    Id = c.Id,
+                    Name = c.Name
+                })
                 .ToArrayAsync();
-
-            return categories;
         }
 
         public async Task<IEnumerable<string>> GetAllCountriesAsync()
@@ -187,7 +189,7 @@ namespace BucketListTravel.Services
                     Country = d.Country,
                     ImageUrl = d.ImageUrl,
                     CategoryName = d.Category.Name,
-                    IsInBucketList = _bucketListRepository.AllAsNoTracking().Any(ble => ble.DestinationId == d.Id && ble.UserId == userId),
+                    IsInBucketList = userId != null && _bucketListRepository.AllAsNoTracking().Any(ble => ble.DestinationId == d.Id && ble.UserId == userId),
                     AverageRating = d.Reviews.Select(r => (double?)r.Rating).Average() ?? 0.0,
                     ReviewsCount = d.Reviews.Count()
                 })
@@ -300,7 +302,7 @@ namespace BucketListTravel.Services
                     Description = d.Description,
                     ImageUrl = d.ImageUrl,
                     CategoryName = d.Category.Name,
-                    IsInBucketList = _bucketListRepository
+                    IsInBucketList = userId != null && _bucketListRepository
                         .AllAsNoTracking()
                         .Any(ble => 
                             ble.DestinationId == d.Id && 

@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Error pages (400, 404, 500 and generic fallback)
-   Uses the same palette as site.css: navy #203b5b, copper #b17442, cream #fffdf5
-   ========================================================================== */
+/* Error pages (400, 403, 404, 500 and generic fallback) */
 
 .error-page {
     display: flex;
@@ -138,7 +135,7 @@
     border-radius: 0.35rem;
 }
 
-/* ---------- Illustration animations ---------- */
+/* Illustration animations */
 
 /* 404 - plane circling the globe */
 .error-orbit {
